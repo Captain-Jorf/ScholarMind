@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+.eggs/
+.build/
+build/
+dist/
+
+# Virtual environments
+smenv/
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Editors / IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Type checkers / linters
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+logs/
+
+# Data and artifacts
+data/raw/*
+data/parsed/*
+data/index/*
+!data/raw/.gitkeep
+!data/parsed/.gitkeep
+!data/index/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
