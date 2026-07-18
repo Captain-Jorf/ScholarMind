@@ -1,0 +1,115 @@
+# mind map
+
+ScholarMind
+|
++-- Product Surface
+|   |
+|   +-- Search
+|   +-- Upload
+|   +-- Library
+|   +-- Analyze
+|   +-- Compare
+|   +-- Graph
+|   +-- Settings
+|
++-- Discovery & Acquisition
+|   |
+|   +-- arXiv connector
+|   +-- OpenAlex connector
+|   +-- Semantic Scholar connector
+|   +-- Crossref / Unpaywall
+|   +-- OA PDF downloader
+|   +-- dedup + merge ranking
+|
++-- Document Understanding
+|   |
+|   +-- PDF validation
+|   +-- section extraction
+|   +-- page mapping
+|   +-- table text extraction
+|   +-- figure caption extraction
+|   +-- references parsing
+|   +-- canonical parsed JSON
+|
++-- Retrieval
+|   |
+|   +-- section-aware chunking
+|   +-- embeddings
+|   +-- Qdrant dense index
+|   +-- BM25 sparse index
+|   +-- metadata filters
+|   +-- hybrid merge
+|   +-- reranker
+|
++-- Analysis
+|   |
+|   +-- single-paper QA
+|   +-- multi-paper QA
+|   +-- citation grounding
+|   +-- one-paper summary
+|   +-- survey-style summary
+|   +-- key findings
+|
++-- Persian Support
+|   |
+|   +-- translate to Persian
+|   +-- explain in Persian
+|   |   +-- concise
+|   |   +-- standard
+|   |   +-- detailed
+|   +-- RTL rendering
+|
++-- Structured Intelligence
+|   |
+|   +-- task extraction
+|   +-- method extraction
+|   +-- dataset extraction
+|   +-- metric extraction
+|   +-- score extraction
+|   +-- baseline extraction
+|   +-- comparison tables
+|   +-- evidence tables
+|   +-- export JSON / CSV
+|
++-- Educational Code Generation
+|   |
+|   +-- method understanding
+|   +-- conceptual code mapping
+|   +-- disclaimer injection
+|
++-- Knowledge Graph
+|   |
+|   +-- nodes: paper/method/dataset/metric
+|   +-- edges: cites/uses/evaluated_on/reports/outperforms
+|   +-- visualization
+|   +-- graph queries
+|   +-- graph-aware retrieval signals
+|
++-- Evaluation
+|   |
+|   +-- gold QA set
+|   +-- retrieval benchmarks
+|   +-- RAGAS
+|   +-- citation accuracy
+|   +-- entity extraction correctness
+|   +-- Persian usefulness rubric
+|
++-- Orchestration & Serving
+|   |
+|   +-- LangGraph workflows
+|   +-- FastAPI
+|   +-- SSE progress
+|   +-- settings provider layer
+|   +-- logging
+|   +-- caching
+|
++-- MLOps / Engineering
+    |
+    +-- tests
+    +-- CI
+    +-- Dockerfile
+    +-- Dockerfile.prod
+    +-- config / secrets
+    +-- docs
+    +-- release tagging
+

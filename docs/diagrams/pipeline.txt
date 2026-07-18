@@ -1,0 +1,127 @@
+# pipline diagram
+                                      +----------------------+
+                                      |   User Topic Query   |
+                                      | keywords / question  |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                              +------------------------------------------+
+                              | Multi-Source Discovery Layer             |
+                              | arXiv / OpenAlex / Semantic Scholar      |
+                              | Crossref / Unpaywall (OA resolution)     |
+                              +-------------------+----------------------+
+                                                  |
+                                                  v
+                                      +----------------------+
+                                      | Normalize + Dedup    |
+                                      | rank + OA detection  |
+                                      +----------+-----------+
+                                                 |
+                                                 v
++----------------------+               +----------------------+               +----------------------+
+|   User PDF Upload    |-------------->| Workspace Library    |<--------------| PDF Downloader       |
+| one or more papers   |               | metadata + files     |               | legal OA only        |
++----------+-----------+               +----------+-----------+               +----------+-----------+
+           |                                      |                                      |
+           +--------------------------------------+--------------------------------------+
+                                                  |
+                                                  v
+                                      +----------------------+
+                                      | PDF Parsing Layer    |
+                                      | text / sections      |
+                                      | tables / captions    |
+                                      | references           |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Canonical Parsed     |
+                                      | JSON per paper       |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Section-Aware        |
+                                      | Chunking             |
+                                      +----------+-----------+
+                                                 |
+                    +----------------------------+----------------------------+
+                    |                                                         |
+                    v                                                         v
+      +------------------------------+                         +------------------------------+
+      | Dense Embedding Index        |                         | Sparse / BM25 Index          |
+      | Qdrant                       |                         | keyword retrieval            |
+      +--------------+---------------+                         +---------------+--------------+
+                     |                                                         |
+                     +----------------------------+----------------------------+
+                                                  |
+                                                  v
+                                      +----------------------+
+                                      | Hybrid Retrieval     |
+                                      | dense + sparse       |
+                                      | metadata filters     |
+                                      | graph signals        |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Cross-Encoder        |
+                                      | Reranker             |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Context Builder      |
+                                      | citation packing     |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | LLM Analysis Layer   |
+                                      | QA / summary         |
+                                      | compare / extract    |
+                                      +----+-----+-----+-----+
+                                           |     |     |
+             +-----------------------------+     |     +------------------------------+
+             |                                   |                                    |
+             v                                   v                                    v
++------------------------------+   +------------------------------+      +------------------------------+
+| Persian Translate            |   | Persian Explain              |      | Method-to-Code Generator     |
+| accurate translation         |   | concise/standard/detailed    |      | educational snippet only     |
++------------------------------+   +------------------------------+      +------------------------------+
+
+                                                  |
+                                                  v
+                                      +----------------------+
+                                      | Structured Entities  |
+                                      | task/method/data...  |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Knowledge Graph      |
+                                      | paper/method/data    |
+                                      | cites/uses/reports   |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Graph Analysis       |
+                                      | graph-aware signals  |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | Evaluation Harness   |
+                                      | RAGAS + custom eval  |
+                                      | retrieval comparison |
+                                      +----------+-----------+
+                                                 |
+                                                 v
+                                      +----------------------+
+                                      | API + UI Layer       |
+                                      | LangGraph workflow   |
+                                      | SSE progress         |
+                                      +----------------------+
+
+

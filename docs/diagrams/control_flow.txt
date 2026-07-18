@@ -1,0 +1,42 @@
+# control-flow diagram for API / serving layer
+
++--------------------------------------------------------------+
+|                           UI Layer                           |
+| Search | Upload | Library | Analyze | Compare | Graph | Settings |
++-------------------------------+------------------------------+
+                                |
+                                v
++--------------------------------------------------------------+
+|                        FastAPI Gateway                       |
+| routers / validation / response models / error handling      |
++-------------------------------+------------------------------+
+                                |
+                                v
++--------------------------------------------------------------+
+|                    LangGraph Workflow Layer                  |
+| search->download->parse->index->analyze                      |
+| upload->parse->index->analyze                                |
+| compare / graph / export workflows                           |
++-------------------+-------------------+----------------------+
+                    |                   |
+                    |                   +----------------------+
+                    |                                          |
+                    v                                          v
+       +--------------------------+               +--------------------------+
+       | Progress Event Bus       |               | Service Layer            |
+       | SSE status streaming     |               | discovery / parsing /    |
+       | step updates / failures  |               | retrieval / LLM / graph  |
+       +------------+-------------+               +------------+-------------+
+                    |                                          |
+                    v                                          v
+       +--------------------------+               +--------------------------+
+       | Client Progress Panel    |               | Data / Artifact Layer    |
+       | current step / logs      |               | SQLite / files / Qdrant  |
+       +--------------------------+               | sparse index / JSON       |
+                                                  +------------+-------------+
+                                                               |
+                                                               v
+                                                  +--------------------------+
+                                                  | External Systems         |
+                                                  | APIs / OA PDFs / models  |
+                                                  +--------------------------+
