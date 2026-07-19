@@ -1,0 +1,1 @@
+"""Paper discovery: multi-source search, dedup, and OA resolution."""

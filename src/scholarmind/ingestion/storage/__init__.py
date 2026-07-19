@@ -1,0 +1,1 @@
+"""SQLite-backed storage for the workspace library."""
