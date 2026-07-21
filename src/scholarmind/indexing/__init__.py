@@ -1,0 +1,1 @@
+"""Indexing: chunking, embedding, and hybrid vector + BM25 storage."""
