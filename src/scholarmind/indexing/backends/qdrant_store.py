@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import uuid
 from pathlib import Path
 
 from loguru import logger
@@ -9,7 +10,17 @@ from loguru import logger
 from scholarmind.config import get_settings
 from scholarmind.indexing.errors import VectorStoreError
 from scholarmind.indexing.schemas import Chunk, IndexStats
-from scholarmind.utils.paths import get_settings as _  # noqa: F401 (keeps import graph explicit)
+
+_NAMESPACE = uuid.UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8")  # UUID namespace DNS
+
+
+def _to_qdrant_id(chunk_id: str) -> str:
+    """Convert any string chunk_id to a valid UUID v5 for Qdrant."""
+    try:
+        uuid.UUID(chunk_id)
+        return chunk_id
+    except ValueError:
+        return str(uuid.uuid5(_NAMESPACE, chunk_id))
 
 
 class QdrantStore:
@@ -54,9 +65,10 @@ class QdrantStore:
             return
         points = [
             self._rest.PointStruct(
-                id=chunk.chunk_id,
+                id=_to_qdrant_id(chunk.chunk_id),
                 vector=vector,
                 payload={
+                    "chunk_id": chunk.chunk_id,
                     "paper_id": chunk.paper_id,
                     "section_name": chunk.section_name,
                     "section_index": chunk.section_index,
@@ -90,7 +102,6 @@ class QdrantStore:
         info = self._client.get_collection(self._collection)
         num_vectors = int(info.vectors_count or info.points_count or 0)
 
-        # Approximate unique-paper count via scroll.
         seen: set[str] = set()
         offset = None
         while True:

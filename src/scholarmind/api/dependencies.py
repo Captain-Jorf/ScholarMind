@@ -1,78 +1,171 @@
-"""Shared FastAPI dependencies."""
+"""Dependency factories for FastAPI injection."""
 
 from __future__ import annotations
 
 from functools import lru_cache
 
+from scholarmind.analysis.llm_provider import BaseLLMProvider, build_llm_provider
+from scholarmind.analysis.service import AnalysisService
+from scholarmind.config import Settings
+from scholarmind.config import get_settings as load_settings
 from scholarmind.discovery.service import DiscoveryService
-from scholarmind.indexing.embedder import FakeEmbedder, SentenceTransformerEmbedder
+from scholarmind.indexing.backends.bm25_store import BM25Store
+from scholarmind.indexing.backends.qdrant_store import QdrantStore
+from scholarmind.indexing.chunker import SectionAwareChunker
+from scholarmind.indexing.embedder import (
+    BaseEmbedder,
+    FakeEmbedder,
+    SentenceTransformerEmbedder,
+)
 from scholarmind.indexing.service import IndexingService
 from scholarmind.ingestion.downloader import PDFDownloader
 from scholarmind.ingestion.storage.repository import PaperRepository
 from scholarmind.ingestion.upload import UploadService
 from scholarmind.parsing.service import ParsingService
+from scholarmind.retrieval.dense import DenseRetriever
+from scholarmind.retrieval.service import RetrievalService
 
-# Set to True in tests via reset_dependencies_for_tests(use_fake_embedder=True).
-_USE_FAKE_EMBEDDER = False
-
-
-@lru_cache(maxsize=1)
-def get_discovery_service() -> DiscoveryService:
-    """Provide a shared DiscoveryService instance."""
-    return DiscoveryService()
+_USE_FAKE_EMBEDDER: bool = False
+_QDRANT_STORE_INSTANCE: QdrantStore | None = None
 
 
-@lru_cache(maxsize=1)
-def get_upload_service() -> UploadService:
-    """Provide a shared UploadService instance."""
-    return UploadService()
+def use_fake_embedder(flag: bool = True) -> None:
+    """Toggle the global fake-embedder flag (used by tests)."""
+    global _USE_FAKE_EMBEDDER  # noqa: PLW0603
+    _USE_FAKE_EMBEDDER = flag
 
 
-@lru_cache(maxsize=1)
-def get_downloader() -> PDFDownloader:
-    """Provide a shared PDFDownloader instance."""
-    return PDFDownloader()
+@lru_cache
+def get_settings() -> Settings:
+    """Cached application settings."""
+    return load_settings()
 
 
-@lru_cache(maxsize=1)
+@lru_cache
+def get_embedder() -> BaseEmbedder:
+    """Build the embedding model."""
+    if _USE_FAKE_EMBEDDER:
+        return FakeEmbedder()
+    return SentenceTransformerEmbedder()
+
+
+@lru_cache
+def get_qdrant_store() -> QdrantStore:
+    """Build the Qdrant vector store."""
+    global _QDRANT_STORE_INSTANCE  # noqa: PLW0603
+
+    if _QDRANT_STORE_INSTANCE is None:
+        embedder = get_embedder()
+        _QDRANT_STORE_INSTANCE = QdrantStore(vector_size=embedder.dim)
+
+    return _QDRANT_STORE_INSTANCE
+
+
+@lru_cache
+def get_bm25_store() -> BM25Store:
+    """Build the BM25 sparse store."""
+    return BM25Store()
+
+
+@lru_cache
+def get_chunker() -> SectionAwareChunker:
+    """Build the section-aware chunker."""
+    return SectionAwareChunker()
+
+
+@lru_cache
 def get_paper_repository() -> PaperRepository:
-    """Provide a shared PaperRepository instance."""
+    """Build the paper repository."""
     return PaperRepository()
 
 
-@lru_cache(maxsize=1)
+@lru_cache
+def get_discovery_service() -> DiscoveryService:
+    """Build the discovery service."""
+    return DiscoveryService()
+
+
+@lru_cache
+def get_downloader() -> PDFDownloader:
+    """Build the PDF downloader."""
+    return PDFDownloader()
+
+
+@lru_cache
+def get_upload_service() -> UploadService:
+    """Build the upload service."""
+    return UploadService()
+
+
+@lru_cache
 def get_parsing_service() -> ParsingService:
-    """Provide a shared ParsingService instance."""
+    """Build the parsing service."""
     return ParsingService()
 
 
-@lru_cache(maxsize=1)
+@lru_cache
 def get_indexing_service() -> IndexingService:
-    """Provide a shared IndexingService instance."""
-    if _USE_FAKE_EMBEDDER:
-        return IndexingService(embedder=FakeEmbedder())
-    return IndexingService(embedder=SentenceTransformerEmbedder())
+    """Build the indexing service."""
+    return IndexingService(
+        chunker=get_chunker(),
+        embedder=get_embedder(),
+        vector_store=get_qdrant_store(),
+        sparse_store=get_bm25_store(),
+    )
 
 
-def use_fake_embedder(enabled: bool = True) -> None:
-    """Testing helper: switch the indexing service to a fake embedder."""
-    global _USE_FAKE_EMBEDDER
-    _USE_FAKE_EMBEDDER = enabled
-    clear = getattr(get_indexing_service, "cache_clear", None)
-    if clear is not None:
-        clear()
+@lru_cache
+def get_llm_provider() -> BaseLLMProvider:
+    """Build the LLM provider."""
+    return build_llm_provider()
+
+
+@lru_cache
+def get_retrieval_service() -> RetrievalService:
+    """Build the retrieval service."""
+    retriever = DenseRetriever(
+        store=get_qdrant_store(),
+        embedder=get_embedder(),
+    )
+    return RetrievalService(retriever=retriever)
+
+
+@lru_cache
+def get_analysis_service() -> AnalysisService:
+    """Build the analysis service."""
+    return AnalysisService(
+        retrieval_service=get_retrieval_service(),
+        llm=get_llm_provider(),
+    )
+
+
+_ALL_CACHED = [
+    get_settings,
+    get_embedder,
+    get_qdrant_store,
+    get_bm25_store,
+    get_chunker,
+    get_paper_repository,
+    get_discovery_service,
+    get_downloader,
+    get_upload_service,
+    get_parsing_service,
+    get_indexing_service,
+    get_llm_provider,
+    get_retrieval_service,
+    get_analysis_service,
+]
 
 
 def reset_dependencies_for_tests() -> None:
-    """Testing helper: clear all lru_cache instances if present."""
-    for fn in (
-        get_discovery_service,
-        get_upload_service,
-        get_downloader,
-        get_paper_repository,
-        get_parsing_service,
-        get_indexing_service,
-    ):
-        clear = getattr(fn, "cache_clear", None)
-        if clear is not None:
-            clear()
+    """Clear all dependency caches and close file-backed stores."""
+    global _QDRANT_STORE_INSTANCE  # noqa: PLW0603
+
+    if _QDRANT_STORE_INSTANCE is not None:
+        _QDRANT_STORE_INSTANCE.close()
+        _QDRANT_STORE_INSTANCE = None
+
+    for fn in _ALL_CACHED:
+        fn.cache_clear()
+
+    load_settings.cache_clear()

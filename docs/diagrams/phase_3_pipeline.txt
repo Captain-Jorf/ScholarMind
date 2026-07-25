@@ -1,0 +1,76 @@
+Phase 3 - Baseline Research Assistant Core
+
+User
+ |
+ +--> POST /retrieval/search
+ |       |
+ |       v
+ |   RetrievalService
+ |       |
+ |       v
+ |   DenseRetriever
+ |       |
+ |       v
+ |   Qdrant dense search
+ |       |
+ |       v
+ |   top-k ranked chunks
+ |
+ +--> POST /analysis/qa
+ |       |
+ |       v
+ |   AnalysisService
+ |       |
+ |       +--> RetrievalService
+ |       |       |
+ |       |       v
+ |       |   DenseRetriever
+ |       |       |
+ |       |       v
+ |       |   ranked chunks
+ |       |
+ |       +--> weak-context threshold check
+ |       |
+ |       +--> ContextBuilder
+ |       |       |
+ |       |       v
+ |       |   prompt context with citation markers
+ |       |
+ |       +--> LLM Provider
+ |               |
+ |               +--> HuggingFace Inference API
+ |               \--> FakeLLMProvider fallback
+ |
+ |       v
+ |   grounded answer + citations
+ |
+ +--> POST /analysis/summarize
+ |       |
+ |       v
+ |   AnalysisService
+ |       |
+ |       +--> RetrievalService
+ |       +--> ContextBuilder
+ |       +--> LLM Provider
+ |       v
+ |   grounded summary + citations
+ |
+ \--> POST /analysis/summarize-section
+         |
+         v
+     AnalysisService
+         |
+         +--> RetrievalService
+         +--> section filter
+         +--> ContextBuilder
+         +--> LLM Provider
+         v
+     grounded section summary + citations
+
+
+Grounding Rules
+- Answers must cite retrieved context
+- Citation format: [PaperTitle, section, p.N]
+- If context is weak: return honesty response
+- No hybrid retrieval in this phase
+- No reranker in this phase

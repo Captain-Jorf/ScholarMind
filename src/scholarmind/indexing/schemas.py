@@ -13,9 +13,9 @@ class Chunk(BaseModel):
     chunk_id: str = Field(default_factory=make_uuid)
     paper_id: str
     section_name: str
-    section_index: int
-    page_number: int
-    position: int
+    section_index: int = 0
+    page_number: int = 1
+    position: int = 0
     text: str
     token_count: int = 0
     metadata: dict = Field(default_factory=dict)

@@ -1,0 +1,73 @@
+                    +---------------------------+
+                    |  User Input               |
+                    |  topic / query / keywords |
+                    +-------------+-------------+
+                                  |
+                                  v
+                    +---------------------------+
+                    |  Discovery Orchestrator   |
+                    |  fan-out to connectors    |
+                    +-------------+-------------+
+                                  |
+        +-------------------------+-------------------------+
+        |                         |                         |
+        v                         v                         v
++---------------+        +---------------+        +---------------+
+|  arXiv        |        |  OpenAlex     |        |  Semantic     |
+|  connector    |        |  connector    |        |  Scholar      |
++-------+-------+        +-------+-------+        +-------+-------+
+        |                        |                        |
+        +-----------+------------+------------+-----------+
+                    |                         |
+                    v                         v
+        +---------------------------+   +---------------------------+
+        |  Normalizer               |   |  Rate limiter / retry     |
+        |  common Paper schema      |   |  timeouts / error map     |
+        +-------------+-------------+   +---------------------------+
+                      |
+                      v
+        +---------------------------+
+        |  Deduplicator             |
+        |  DOI, arXivID, title-hash |
+        +-------------+-------------+
+                      |
+                      v
+        +---------------------------+
+        |  Merged Result List       |
+        |  ranked, dedup, unified   |
+        +-------------+-------------+
+                      |
+                      v
+        +---------------------------+
+        |  OA Resolver              |
+        |  find open-access PDF url |
+        |  arXiv PDF, OpenAlex OA,  |
+        |  Unpaywall (optional)     |
+        +-------------+-------------+
+                      |
+                      v
+        +---------------------------+
+        |  PDF Downloader           |
+        |  legal OA sources only    |
+        |  save to data/raw         |
+        +-------------+-------------+
+                      |
+                      v
++----------------------+       +----------------------+
+|  User Uploads PDF    |------>|  Upload Handler      |
+|  drag and drop       |       |  validate PDF        |
++----------------------+       |  save to data/raw    |
+                                +-----------+---------+
+                                            |
+                                            v
+                              +---------------------------+
+                              |  Workspace Library        |
+                              |  SQLite metadata store    |
+                              |  paper + file registry    |
+                              +-------------+-------------+
+                                            |
+                                            v
+                              +---------------------------+
+                              |  Library API              |
+                              |  list / get / delete      |
+                              +---------------------------+

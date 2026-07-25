@@ -1,28 +1,47 @@
-"""FastAPI application entry point for ScholarMind."""
+"""FastAPI application entry point."""
+
+from __future__ import annotations
 
 from fastapi import FastAPI
 
-from scholarmind.api.routers import discovery, health, indexing, library, parsing
-from scholarmind.config import get_settings
-from scholarmind.logging_setup import configure_logging
+from scholarmind.api.dependencies import get_analysis_service, get_retrieval_service
+from scholarmind.api.routers import (
+    analysis,
+    discovery,
+    health,
+    indexing,
+    library,
+    parsing,
+    retrieval,
+)
 
 
 def create_app() -> FastAPI:
-    """Create and configure the FastAPI application."""
-    configure_logging()
-    settings = get_settings()
-
-    app = FastAPI(
-        title=settings.app_name,
-        version="0.3.0",
-        description="ScholarMind API",
+    """Application factory used by tests and uvicorn."""
+    application = FastAPI(
+        title="ScholarMind",
+        version="0.4.0",
+        description="On-Demand Multi-Source Research Assistant",
     )
-    app.include_router(health.router)
-    app.include_router(discovery.router)
-    app.include_router(library.router)
-    app.include_router(parsing.router)
-    app.include_router(indexing.router)
-    return app
+
+    # Wire dependency overrides for routers with local placeholders
+    application.dependency_overrides[retrieval._get_retrieval_service] = (
+        get_retrieval_service
+    )
+    application.dependency_overrides[analysis._get_analysis_service] = (
+        get_analysis_service
+    )
+
+    # Include routers
+    application.include_router(health.router)
+    application.include_router(discovery.router)
+    application.include_router(library.router)
+    application.include_router(parsing.router)
+    application.include_router(indexing.router)
+    application.include_router(retrieval.router)
+    application.include_router(analysis.router)
+
+    return application
 
 
 app = create_app()

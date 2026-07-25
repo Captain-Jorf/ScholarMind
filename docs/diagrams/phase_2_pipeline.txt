@@ -1,0 +1,72 @@
+                +---------------------------+
+                |  PDF file on disk         |
+                |  (from download or upload)|
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |  PDF Loader               |
+                |  pdfplumber primary       |
+                |  pypdf fallback           |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |  Page Extractor           |
+                |  text + bbox + page_num   |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |  Layout Cleaner           |
+                |  drop headers / footers   |
+                |  merge broken lines       |
+                |  normalize whitespace     |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |  Section Detector         |
+                |  heading heuristics       |
+                |  standard section names   |
+                |  confidence score         |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |  Canonical Parsed JSON    |
+                |  data/parsed/{id}.json    |
+                |  sections + page map      |
+                +-------------+-------------+
+                              |
+                              v
+                +---------------------------+
+                |  Section-Aware Chunker    |
+                |  chunk_size / overlap     |
+                |  keep section context     |
+                +-------------+-------------+
+                              |
+                              v
+        +---------------------+---------------------+
+        |                                           |
+        v                                           v
++---------------------------+           +---------------------------+
+|  Dense Embedder           |           |  BM25 Sparse Index        |
+|  sentence-transformers    |           |  tokenized chunks         |
+|  bge-small-en-v1.5        |           |  persisted to disk        |
++-------------+-------------+           +-------------+-------------+
+              |                                       |
+              v                                       v
++---------------------------+           +---------------------------+
+|  Qdrant Collection        |           |  BM25 Store File          |
+|  scholarmind_chunks       |           |  data/index/bm25.pkl      |
+|  vectors + metadata       |           |                           |
++-------------+-------------+           +-------------+-------------+
+              |                                       |
+              +-------------------+-------------------+
+                                  |
+                                  v
+                +---------------------------+
+                |  Indexing Complete        |
+                |  paper status: indexed    |
+                +---------------------------+
