@@ -1,0 +1,107 @@
+Phase 4 — Retrieval Quality and RAG Evaluation
+==============================================
+
+QUERY
+  |
+  v
++------------------+
+| RetrievalService |
+| mode selector    |
++---+----------+---+
+    |          |
+ dense       hybrid
+    |          |
+    |          +----------------+
+    |          |                |
+    v          v                v
++---------+  +---------+  +----------+
+| Dense   |  | Dense   |  | Sparse   |
+| Qdrant  |  | Qdrant  |  | BM25     |
++----+----+  +----+----+  +----+-----+
+     |            |            |
+     |            |  scores    |  scores
+     |            +-----+------+
+     |                  |
+     |                  v
+     |          +----------------+
+     |          | HybridRetriever|
+     |          | RRF fusion     |
+     |          +--------+-------+
+     |                   |
+     +---------+---------+
+               |
+               v
+       +---------------+
+       | RerankerHook  |  <-- no-op in v0.5.0
+       +-------+-------+
+               |
+               v
+       list[RetrievalChunk]
+               |
+               v
+        AnalysisService
+        (QA, Summarize)
+
+
+Evaluation Framework
+====================
+
++-------------------+     +-------------------+
+| GoldDataset (JSON)|     | SyntheticGenerator|
+| data/evaluation/  |     | one QA per section|
++---------+---------+     +---------+---------+
+          |                         |
+          +------------+------------+
+                       |
+                       v
+             +-------------------+
+             | EvaluationRunner  |
+             +---------+---------+
+                       |
+             per-query loop:
+                       |
+                       v
+             +-------------------+
+             | RetrievalService  |  <-- mode = dense or hybrid
+             |  .search_chunks() |
+             +---------+---------+
+                       |
+                       v
+             +-------------------+
+             | Metrics           |
+             |  precision_at_k   |
+             |  recall_at_k      |
+             |  mrr              |
+             |  ndcg_at_k        |
+             |  citation_coverage|
+             |  weak_context     |
+             +---------+---------+
+                       |
+                       v
+             +-------------------+
+             | EvalReport        |
+             | JSON artifact     |
+             +-------------------+
+
+
+CLI Usage
+=========
+
+python -m scholarmind.evaluation.benchmark ^
+    --dataset data/evaluation/gold_sample.json ^
+    --mode hybrid ^
+    --top-k 5 ^
+    --run-qa ^
+    --output artifacts/eval_report_hybrid.json
+
+
+Comparison Workflow
+===================
+
+1. Index a set of AI/ML papers.
+2. Generate synthetic QA pairs via generate_qa_pairs().
+3. Run benchmark with mode=dense.
+4. Run benchmark with mode=hybrid.
+5. Compare EvalReport metrics side by side.
+6. Answer the research question:
+     "Does hybrid retrieval improve grounding over vanilla dense RAG?"
