@@ -1,0 +1,26 @@
+[
+  {
+    "qa_id": "gold-001",
+    "question": "What method does the paper propose for scientific paper analysis?",
+    "paper_id": "example-paper-1",
+    "relevant_chunk_ids": [],
+    "reference_answer": "The paper proposes a hybrid retrieval pipeline combining dense embeddings with BM25 fusion and structure-aware chunking.",
+    "source": "manual"
+  },
+  {
+    "qa_id": "gold-002",
+    "question": "What are the main experimental results reported?",
+    "paper_id": "example-paper-1",
+    "relevant_chunk_ids": [],
+    "reference_answer": "Hybrid retrieval outperforms dense-only baseline on P@k, R@k and MRR across the evaluated papers.",
+    "source": "manual"
+  },
+  {
+    "qa_id": "gold-003",
+    "question": "What is the motivation for combining dense and sparse retrievers?",
+    "paper_id": "example-paper-1",
+    "relevant_chunk_ids": [],
+    "reference_answer": "Dense retrieval captures semantic similarity but misses exact-term matches. BM25 covers lexical overlap. Fusion combines both signals for better recall.",
+    "source": "manual"
+  }
+]
