@@ -23,7 +23,10 @@ from scholarmind.ingestion.storage.repository import PaperRepository
 from scholarmind.ingestion.upload import UploadService
 from scholarmind.parsing.service import ParsingService
 from scholarmind.retrieval.dense import DenseRetriever
+from scholarmind.retrieval.hybrid import HybridRetriever
+from scholarmind.retrieval.reranker import RerankerHook
 from scholarmind.retrieval.service import RetrievalService
+from scholarmind.retrieval.sparse import SparseRetriever
 
 _USE_FAKE_EMBEDDER: bool = False
 _QDRANT_STORE_INSTANCE: QdrantStore | None = None
@@ -121,13 +124,34 @@ def get_llm_provider() -> BaseLLMProvider:
 
 
 @lru_cache
+def get_sparse_retriever() -> SparseRetriever:
+    """Build the sparse retriever."""
+    return SparseRetriever(store=get_bm25_store())
+
+
+@lru_cache
+def get_hybrid_retriever() -> HybridRetriever:
+    """Build the hybrid retriever."""
+    dense = DenseRetriever(store=get_qdrant_store(), embedder=get_embedder())
+    sparse = get_sparse_retriever()
+    return HybridRetriever(dense_retriever=dense, sparse_retriever=sparse)
+
+
+@lru_cache
+def get_reranker() -> RerankerHook:
+    """Build the reranker hook."""
+    return RerankerHook()
+
+
+@lru_cache
 def get_retrieval_service() -> RetrievalService:
-    """Build the retrieval service."""
-    retriever = DenseRetriever(
-        store=get_qdrant_store(),
-        embedder=get_embedder(),
+    """Build the retrieval service with hybrid support."""
+    dense = DenseRetriever(store=get_qdrant_store(), embedder=get_embedder())
+    return RetrievalService(
+        retriever=dense,
+        hybrid_retriever=get_hybrid_retriever(),
+        reranker=get_reranker(),
     )
-    return RetrievalService(retriever=retriever)
 
 
 @lru_cache
@@ -152,6 +176,9 @@ _ALL_CACHED = [
     get_parsing_service,
     get_indexing_service,
     get_llm_provider,
+    get_sparse_retriever,
+    get_hybrid_retriever,
+    get_reranker,
     get_retrieval_service,
     get_analysis_service,
 ]

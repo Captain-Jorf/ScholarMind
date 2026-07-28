@@ -1,4 +1,4 @@
-"""Retrieval router for dense search."""
+"""Retrieval router for dense and hybrid search."""
 
 # ruff: noqa: B008
 
@@ -21,9 +21,13 @@ def search_chunks(
     body: RetrievalRequest,
     service=Depends(_get_retrieval_service),
 ) -> RetrievalResult:
-    """Dense retrieval over the indexed papers.
+    """Retrieval over the indexed papers.
 
-    Returns ranked chunks with similarity scores and metadata.
+    Modes:
+      - dense: Qdrant cosine similarity only.
+      - hybrid: Reciprocal Rank Fusion over dense + BM25.
+
+    Returns ranked chunks with scores and metadata.
     Optionally filter by paper_ids.
     """
     try:
