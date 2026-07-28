@@ -1,8 +1,17 @@
-"""Schemas for dense retrieval results."""
+"""Schemas for retrieval results."""
 
 from __future__ import annotations
 
+from enum import Enum
+
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class RetrievalMode(str, Enum):
+    """Retrieval strategy selector."""
+
+    DENSE = "dense"
+    HYBRID = "hybrid"
 
 
 class Citation(BaseModel):
@@ -32,18 +41,20 @@ class RetrievalChunk(BaseModel):
 
 
 class RetrievalRequest(BaseModel):
-    """Request for dense retrieval."""
+    """Request for retrieval search."""
 
     query: str = Field(..., min_length=1)
-    top_k: int = Field(default=5, ge=1, le=20)
+    top_k: int = Field(default=5, ge=1, le=50)
     paper_ids: list[str] | None = None
+    mode: RetrievalMode = Field(default=RetrievalMode.DENSE)
 
 
 class RetrievalResult(BaseModel):
-    """Dense retrieval response."""
+    """Retrieval response."""
 
     query: str
     top_k: int
     paper_ids: list[str] | None = None
+    mode: RetrievalMode = RetrievalMode.DENSE
     total_hits: int
     chunks: list[RetrievalChunk]
