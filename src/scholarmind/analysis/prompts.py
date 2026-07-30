@@ -1,7 +1,8 @@
-"""Prompt templates for grounded QA and summarization.
+"""Prompt templates for grounded QA, summarization, and comparison.
 
 All templates use str.format() placeholders.
-Phase 5 will add Persian variants alongside these English templates.
+Phase 5 adds compare prompts here and Persian/code generation prompts
+in dedicated modules.
 """
 
 from __future__ import annotations
@@ -61,4 +62,33 @@ SUMMARIZE_SECTION_USER = (
     "{context}\n"
     "---\n\n"
     "Summarize the '{section_name}' section with grounded citations:"
+)
+
+COMPARE_SYSTEM = (
+    "You are ScholarMind, a research assistant that compares two scientific papers "
+    "using ONLY the provided contexts. "
+    "Rules:\n"
+    "1. Compare the papers strictly based on the two contexts below.\n"
+    "2. For each requested aspect, describe paper A, paper B, and their main "
+    "differences.\n"
+    "3. Keep citation markers exactly as they appear in the context.\n"
+    "4. Never translate citation markers, paper titles, or section names.\n"
+    "5. If one side lacks sufficient evidence, say so explicitly for that side.\n"
+    "6. Return valid JSON only.\n"
+    "7. Do not wrap the JSON in markdown fences."
+)
+
+COMPARE_USER = (
+    "Requested aspects: {aspects}\n\n"
+    "Return a JSON object with this exact top-level shape:\n"
+    '{{"aspects": [{{"aspect": "...", "summary_a": "...", "summary_b": "...", '
+    '"differences": "..."}}]}}\n\n'
+    "Paper A ({paper_id_a}) context:\n"
+    "---\n"
+    "{context_a}\n"
+    "---\n\n"
+    "Paper B ({paper_id_b}) context:\n"
+    "---\n"
+    "{context_b}\n"
+    "---"
 )
