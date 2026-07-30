@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
     """Application factory used by tests and uvicorn."""
     application = FastAPI(
         title="ScholarMind",
-        version="0.5.0",
+        version="0.6.0",
         description="On-Demand Multi-Source Research Assistant",
     )
 

@@ -1,0 +1,70 @@
+Phase 5 — Structured Analysis, Comparison, Persian Explanation, and Code Generation
+
+USER
+ |
+ +--> POST /analysis/explain-persian
+ |      |
+ |      v
+ |   AnalysisService.explain_persian()
+ |      |
+ |      +--> RetrievalService.search_chunks(query, top_k, paper_ids)
+ |      +--> weak-context check (threshold 0.3 default)
+ |      +--> ContextBuilder.build_context() with [Title, section, p.N] markers
+ |      +--> PersianExplanationService.explain()
+ |      |      |
+ |      |      +--> Persian system prompt (English, instructs Farsi response)
+ |      |      +--> Style: summary | detailed | bilingual
+ |      |      +--> LLM.generate()
+ |      |      +--> Citation markers stay English
+ |      v
+ |   PersianExplanationResponse
+ |      - question, style, explanation, citations[], weak_context
+ |
+ +--> POST /analysis/compare
+ |      |
+ |      v
+ |   AnalysisService.compare()
+ |      |
+ |      +--> retrieve top_k=3 chunks for paper A (query = joined aspects)
+ |      +--> retrieve top_k=3 chunks for paper B
+ |      +--> per-side weak-context check
+ |      +--> if both weak: return all-weak response without LLM call
+ |      +--> CompareService.compare()
+ |      |      |
+ |      |      +--> build paired context (A + B, max 3000 chars/side)
+ |      |      +--> compare prompt (JSON-structured output)
+ |      |      +--> LLM.generate()
+ |      |      +--> parse JSON -> ComparedAspect list
+ |      |      +--> fallback to raw text if JSON parse fails
+ |      v
+ |   CompareResponse
+ |      - paper_id_a, paper_id_b
+ |      - aspects[]: aspect, summary_a, summary_b, differences,
+ |                   citations_a[], citations_b[], weak_a, weak_b
+ |
+ +--> POST /analysis/generate-code
+        |
+        v
+     AnalysisService.generate_code()
+        |
+        +--> retrieve with query "method algorithm implementation approach"
+        +--> CodeGenerationService.generate()
+        |      |
+        |      +--> filter chunks to METHOD_SECTIONS (method, methods,
+        |      |    methodology, approach, algorithm, proposed method,
+        |      |    model, architecture, implementation)
+        |      +--> fallback: keep all chunks if no method sections found
+        |      +--> weak-context check
+        |      +--> codegen prompt (style: skeleton | runnable | pseudocode)
+        |      +--> LLM.generate()
+        v
+     CodeGenResponse
+        - paper_id, style, language=python, code, citations[], weak_context
+
+SERVICES ADDED IN PHASE 5:
+  PersianExplanationService  (src/scholarmind/persian/service.py)
+  CompareService             (src/scholarmind/analysis/compare.py)
+  CodeGenerationService      (src/scholarmind/codegen/service.py)
+
+All three are instantiated inside AnalysisService.__init__()
+No changes to dependencies.py or retrieval layer.
