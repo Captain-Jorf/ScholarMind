@@ -1,0 +1,126 @@
+Phase 6 — Knowledge Graph and Graph-Augmented Retrieval Pipeline
+================================================================
+
+RAW / PARSED PAPER
+      |
+      v
+POST /graph/build/{paper_id}
+      |
+      v
+GraphService.build_graph()
+      |
+      +--> load_parsed(paper_id)          [parsing/storage.py]
+      |
+      +--> HeuristicGraphExtractor.extract(parsed_paper)
+      |         |
+      |         +--> _iter_sections()
+      |         |         +--> sections[] or full_text fallback
+      |         |
+      |         +--> _split_sentences()
+      |         |
+      |         +--> _extract_mentions()
+      |         |         +--> metrics    [Accuracy, F1, BLEU, ...]
+      |         |         +--> tasks      [Classification, QA, ...]
+      |         |         +--> datasets   [GLUE, SQuAD, ...]
+      |         |         +--> models     [BERT, GPT, Llama, ...]
+      |         |         +--> methods    [*Method, *Framework, ...]
+      |         |         +--> components [attention module, ...]
+      |         |
+      |         +--> _infer_relations()
+      |                   +--> evaluated_on  (method -> dataset)
+      |                   +--> uses          (method -> component)
+      |                   +--> measured_by   (method -> metric)
+      |                   +--> part_of       (component -> method)
+      |                   +--> applied_to    (method -> task)
+      |                   +--> improves      (method A -> method B)
+      |                   +--> compared_to   (method A -> method B)
+      |
+      v
+PaperGraph
+      |
+      +--> nodes[]    (GraphNode with evidence)
+      +--> edges[]    (GraphEdge with confidence)
+      +--> adjacency  (auto-built)
+      |
+      v
+GraphStorage.save()     [{paper_id}.json on disk]
+      |
+      v
+GraphBuildResponse
+      (paper_id, node_count, edge_count, supporting_chunk_ids)
+
+====================================================================
+
+QUERY TIME
+----------
+
+POST /graph/search
+      |
+      v
+GraphQueryService.search(GraphSearchRequest)
+      |
+      +--> load graph from GraphStorage
+      +--> normalized entity match
+      +--> neighbor expansion (BFS, max_hops)
+      +--> relation filtering
+      +--> evidence strip (optional)
+      |
+      v
+GraphSearchResponse
+      (matched_nodes, edges, subgraph, supporting_chunk_ids)
+
+POST /graph/subgraph
+      |
+      v
+GraphQueryService.get_subgraph(GraphSubgraphRequest)
+      |
+      +--> seed_node_ids -> BFS expansion
+      +--> relation type filter
+      |
+      v
+GraphSearchResponse
+
+====================================================================
+
+GRAPH-AUGMENTED RETRIEVAL
+--------------------------
+
+POST /retrieval/search  [mode=graph]
+      |
+      v
+RetrievalService.search_chunks(mode=GRAPH)
+      |
+      v
+GraphRetriever.search()
+      |
+      +--> GraphQueryService.search()     [entity match + expansion]
+      +--> supporting_chunk_ids available?
+      |         YES --> DenseRetriever with graph-boosted scores (x1.2)
+      |         NO  --> label-enriched query -> DenseRetriever
+      |
+      v
+ranked RetrievalChunk list
+
+POST /retrieval/search  [mode=hybrid_graph]
+      |
+      v
+RetrievalService.search_chunks(mode=HYBRID_GRAPH)
+      |
+      +--> GraphRetriever.search()        [graph candidates]
+      +--> HybridRetriever.search()       [dense + sparse]
+      +--> RRF fusion (k=60)
+      |
+      v
+ranked RetrievalChunk list  [best of graph + dense + sparse]
+
+====================================================================
+
+RETRIEVAL MODE COMPARISON
+--------------------------
+
+mode=dense         -> Qdrant cosine similarity only
+mode=hybrid        -> RRF(dense, BM25)
+mode=graph         -> graph entity match + dense with boost
+mode=hybrid_graph  -> RRF(graph, hybrid)   [thesis ablation target]
+
+====================================================================

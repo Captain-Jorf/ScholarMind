@@ -9,6 +9,9 @@ from scholarmind.analysis.service import AnalysisService
 from scholarmind.config import Settings
 from scholarmind.config import get_settings as load_settings
 from scholarmind.discovery.service import DiscoveryService
+from scholarmind.graph.query import GraphQueryService
+from scholarmind.graph.service import GraphService
+from scholarmind.graph.storage import GraphStorage
 from scholarmind.indexing.backends.bm25_store import BM25Store
 from scholarmind.indexing.backends.qdrant_store import QdrantStore
 from scholarmind.indexing.chunker import SectionAwareChunker
@@ -23,6 +26,7 @@ from scholarmind.ingestion.storage.repository import PaperRepository
 from scholarmind.ingestion.upload import UploadService
 from scholarmind.parsing.service import ParsingService
 from scholarmind.retrieval.dense import DenseRetriever
+from scholarmind.retrieval.graph import GraphRetriever
 from scholarmind.retrieval.hybrid import HybridRetriever
 from scholarmind.retrieval.reranker import RerankerHook
 from scholarmind.retrieval.service import RetrievalService
@@ -144,13 +148,42 @@ def get_reranker() -> RerankerHook:
 
 
 @lru_cache
+def get_graph_storage() -> GraphStorage:
+    """Build the graph storage."""
+    return GraphStorage()
+
+
+@lru_cache
+def get_graph_service() -> GraphService:
+    """Build the graph service."""
+    return GraphService(storage=get_graph_storage())
+
+
+@lru_cache
+def get_graph_query_service() -> GraphQueryService:
+    """Build the graph query service."""
+    return GraphQueryService(storage=get_graph_storage())
+
+
+@lru_cache
+def get_graph_retriever() -> GraphRetriever:
+    """Build the graph-augmented retriever."""
+    dense = DenseRetriever(store=get_qdrant_store(), embedder=get_embedder())
+    return GraphRetriever(
+        graph_query_service=get_graph_query_service(),
+        dense_retriever=dense,
+    )
+
+
+@lru_cache
 def get_retrieval_service() -> RetrievalService:
-    """Build the retrieval service with hybrid support."""
+    """Build the retrieval service with hybrid and graph support."""
     dense = DenseRetriever(store=get_qdrant_store(), embedder=get_embedder())
     return RetrievalService(
         retriever=dense,
         hybrid_retriever=get_hybrid_retriever(),
         reranker=get_reranker(),
+        graph_retriever=get_graph_retriever(),
     )
 
 
@@ -179,6 +212,10 @@ _ALL_CACHED = [
     get_sparse_retriever,
     get_hybrid_retriever,
     get_reranker,
+    get_graph_storage,
+    get_graph_service,
+    get_graph_query_service,
+    get_graph_retriever,
     get_retrieval_service,
     get_analysis_service,
 ]
@@ -196,3 +233,5 @@ def reset_dependencies_for_tests() -> None:
         fn.cache_clear()
 
     load_settings.cache_clear()
+
+

@@ -4,10 +4,16 @@ from __future__ import annotations
 
 from fastapi import FastAPI
 
-from scholarmind.api.dependencies import get_analysis_service, get_retrieval_service
+from scholarmind.api.dependencies import (
+    get_analysis_service,
+    get_graph_query_service,
+    get_graph_service,
+    get_retrieval_service,
+)
 from scholarmind.api.routers import (
     analysis,
     discovery,
+    graph,
     health,
     indexing,
     library,
@@ -20,7 +26,7 @@ def create_app() -> FastAPI:
     """Application factory used by tests and uvicorn."""
     application = FastAPI(
         title="ScholarMind",
-        version="0.6.0",
+        version="0.7.0",
         description="On-Demand Multi-Source Research Assistant",
     )
 
@@ -31,6 +37,12 @@ def create_app() -> FastAPI:
     application.dependency_overrides[analysis._get_analysis_service] = (
         get_analysis_service
     )
+    application.dependency_overrides[graph._get_graph_service] = (
+        get_graph_service
+    )
+    application.dependency_overrides[graph._get_graph_query_service] = (
+        get_graph_query_service
+    )
 
     # Include routers
     application.include_router(health.router)
@@ -40,8 +52,13 @@ def create_app() -> FastAPI:
     application.include_router(indexing.router)
     application.include_router(retrieval.router)
     application.include_router(analysis.router)
+    application.include_router(graph.router)
 
     return application
 
 
 app = create_app()
+
+
+
+

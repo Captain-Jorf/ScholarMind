@@ -12,6 +12,8 @@ class RetrievalMode(str, Enum):
 
     DENSE = "dense"
     HYBRID = "hybrid"
+    GRAPH = "graph"
+    HYBRID_GRAPH = "hybrid_graph"
 
 
 class Citation(BaseModel):
