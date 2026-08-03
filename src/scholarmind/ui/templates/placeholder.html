@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vm.title }} | ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">{{ vm.title }}</h1>
+  <p class="sm-subtitle">{{ vm.subtitle }}</p>
+
+  <div class="sm-card sm-placeholder">
+    <p>This tab is available via the API. A dedicated UI panel will be added in a later iteration.</p>
+    <p class="sm-muted">Use the dashboard to launch workflows and inspect job progress.</p>
+  </div>
+</section>
+{% endblock %}

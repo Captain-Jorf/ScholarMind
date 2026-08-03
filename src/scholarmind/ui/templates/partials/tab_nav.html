@@ -1,0 +1,7 @@
+<ul class="sm-tab-list">
+  {% for tab in vm.tabs %}
+    <li class="sm-tab-item {% if tab.key == vm.active_tab %}is-active{% endif %}">
+      <a href="{{ tab.href }}">{{ tab.label }}</a>
+    </li>
+  {% endfor %}
+</ul>

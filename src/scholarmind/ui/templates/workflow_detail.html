@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Workflow {{ vm.job.job_id }} | ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">Workflow detail</h1>
+  <p class="sm-subtitle">
+    Job <code>{{ vm.job.job_id }}</code> &middot; type
+    <strong>{{ vm.job.workflow_type.value }}</strong> &middot; paper
+    <code>{{ vm.job.paper_id }}</code>
+  </p>
+
+  <div class="sm-card sm-status-card">
+    <div class="sm-status-row">
+      <span class="sm-status-label">Status</span>
+      <span
+        id="sm-job-status"
+        class="sm-badge sm-badge-{{ vm.job.status.value }}"
+      >{{ vm.job.status.value }}</span>
+    </div>
+    <div class="sm-status-row">
+      <span class="sm-status-label">Current step</span>
+      <span id="sm-job-current-step">
+        {% if vm.job.current_step %}{{ vm.job.current_step.value }}{% else %}&mdash;{% endif %}
+      </span>
+    </div>
+    <div class="sm-status-row">
+      <span class="sm-status-label">Progress</span>
+      <div class="sm-progress">
+        <div id="sm-job-progress-bar" class="sm-progress-bar" style="width: {{ vm.job.progress_percent }}%"></div>
+      </div>
+      <span id="sm-job-progress-label" class="sm-progress-label">{{ vm.job.progress_percent }}%</span>
+    </div>
+  </div>
+</section>
+
+<section class="sm-section">
+  <h2 class="sm-h2">Step history</h2>
+  <ul id="sm-step-log" class="sm-step-log">
+    {% for evt in vm.job.steps %}
+    <li class="sm-step-item sm-step-{{ evt.status.value }}">
+      <span class="sm-step-name">{{ evt.step.value }}</span>
+      <span class="sm-badge sm-badge-{{ evt.status.value }}">{{ evt.status.value }}</span>
+      <span class="sm-step-msg">{{ evt.message }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+
+{% if vm.job.error_message %}
+<section class="sm-section">
+  <h2 class="sm-h2">Error</h2>
+  <pre class="sm-error">{{ vm.job.error_message }}</pre>
+</section>
+{% endif %}
+
+{% if vm.job.result %}
+<section class="sm-section">
+  <h2 class="sm-h2">Result</h2>
+
+  {% if vm.result_kind == "paper_process" %}
+    <div class="sm-card sm-result-card">
+      <div class="sm-result-row">
+        <span>Parse</span>
+        <span class="sm-badge sm-badge-{{ vm.job.result.parse_status.value }}">{{ vm.job.result.parse_status.value }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Index</span>
+        <span class="sm-badge sm-badge-{{ vm.job.result.index_status.value }}">{{ vm.job.result.index_status.value }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Graph</span>
+        <span class="sm-badge sm-badge-{{ vm.job.result.graph_status.value }}">{{ vm.job.result.graph_status.value }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Nodes</span><span>{{ vm.job.result.node_count }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Edges</span><span>{{ vm.job.result.edge_count }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Final message</span><span>{{ vm.job.result.final_message }}</span>
+      </div>
+    </div>
+  {% elif vm.result_kind == "analysis" %}
+    <div class="sm-card sm-result-card">
+      <div class="sm-result-row">
+        <span>Type</span><span>{{ vm.job.result.analysis_type }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Retrieval mode</span><span>{{ vm.job.result.retrieval_mode }}</span>
+      </div>
+      <div class="sm-result-row">
+        <span>Citations</span><span>{{ vm.job.result.citation_count }}</span>
+      </div>
+      <div class="sm-result-row sm-result-row-block">
+        <span>Preview</span>
+        <pre class="sm-preview">{{ vm.job.result.result_preview }}</pre>
+      </div>
+      <div class="sm-result-row">
+        <span>Final message</span><span>{{ vm.job.result.final_message }}</span>
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endif %}
+
+<div
+  id="sm-job-runtime"
+  data-job-id="{{ vm.job.job_id }}"
+  data-events-url="/workflows/jobs/{{ vm.job.job_id }}/events"
+  data-poll-url="/workflows/jobs/{{ vm.job.job_id }}"
+  hidden
+></div>
+{% endblock %}

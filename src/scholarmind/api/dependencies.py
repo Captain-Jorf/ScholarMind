@@ -24,6 +24,9 @@ from scholarmind.indexing.service import IndexingService
 from scholarmind.ingestion.downloader import PDFDownloader
 from scholarmind.ingestion.storage.repository import PaperRepository
 from scholarmind.ingestion.upload import UploadService
+from scholarmind.orchestration.service import OrchestrationService
+from scholarmind.orchestration.storage import WorkflowStorage
+from scholarmind.orchestration.workflows import AnalysisWorkflow, PaperProcessWorkflow
 from scholarmind.parsing.service import ParsingService
 from scholarmind.retrieval.dense import DenseRetriever
 from scholarmind.retrieval.graph import GraphRetriever
@@ -196,6 +199,45 @@ def get_analysis_service() -> AnalysisService:
     )
 
 
+# ── Orchestration wiring (Phase 7) ─────────────────────────
+
+
+@lru_cache
+def get_workflow_storage() -> WorkflowStorage:
+    """Build the workflow storage layer."""
+    return WorkflowStorage()
+
+
+@lru_cache
+def get_paper_process_workflow() -> PaperProcessWorkflow:
+    """Build the paper-process workflow runner."""
+    return PaperProcessWorkflow(
+        storage=get_workflow_storage(),
+        paper_repository=get_paper_repository(),
+        parsing_service=get_parsing_service(),
+        indexing_service=get_indexing_service(),
+        graph_service=get_graph_service(),
+    )
+
+
+@lru_cache
+def get_analysis_workflow() -> AnalysisWorkflow:
+    """Build the analysis workflow runner."""
+    return AnalysisWorkflow(
+        storage=get_workflow_storage(),
+        analysis_service=get_analysis_service(),
+    )
+
+
+@lru_cache
+def get_orchestration_service() -> OrchestrationService:
+    """Build the orchestration service with wired runners."""
+    service = OrchestrationService(storage=get_workflow_storage())
+    service.set_paper_process_runner(get_paper_process_workflow().run)
+    service.set_analysis_runner(get_analysis_workflow().run)
+    return service
+
+
 _ALL_CACHED = [
     get_settings,
     get_embedder,
@@ -218,6 +260,10 @@ _ALL_CACHED = [
     get_graph_retriever,
     get_retrieval_service,
     get_analysis_service,
+    get_workflow_storage,
+    get_paper_process_workflow,
+    get_analysis_workflow,
+    get_orchestration_service,
 ]
 
 
@@ -233,5 +279,3 @@ def reset_dependencies_for_tests() -> None:
         fn.cache_clear()
 
     load_settings.cache_clear()
-
-

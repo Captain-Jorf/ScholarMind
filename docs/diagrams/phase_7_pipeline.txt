@@ -1,0 +1,127 @@
+ScholarMind Phase 7 — Workflow Orchestration + Progress Streaming + Product UI
+==============================================================================
+
+
+   +-------------------------------------------------------------+
+   |                   Browser / API Client                      |
+   |   Jinja2 UI  |  curl  |  test client  |  future clients     |
+   +---------------------------+---------------------------------+
+                               |
+                               v
+   +-------------------------------------------------------------+
+   |                    FastAPI Application                      |
+   |                    scholarmind.api.app                      |
+   +---------------------------+---------------------------------+
+        |                      |                        |
+        v                      v                        v
++---------------+   +--------------------+   +----------------------+
+| Existing API  |   | Workflows Router   |   | UI Router (Jinja2)   |
+| health        |   | /workflows/*       |   | /ui                  |
+| discovery     |   | POST process/{id}  |   | /ui/workflows/{id}   |
+| library       |   | POST analysis      |   | /ui/search           |
+| parsing       |   | GET  jobs          |   | /ui/upload           |
+| indexing      |   | GET  jobs/{id}     |   | /ui/library          |
+| retrieval     |   | GET  jobs/{id}/    |   | /ui/analyze          |
+| analysis      |   |      events (SSE)  |   | /ui/compare          |
+| graph         |   |                    |   | /ui/graph            |
++---------------+   +---------+----------+   | /ui/settings         |
+                              |              +----------+-----------+
+                              |                         |
+                              v                         v
+                +----------------------------------------------+
+                |          OrchestrationService                |
+                |  scholarmind.orchestration.service           |
+                |                                              |
+                |  - create_job (QUEUED)                       |
+                |  - dispatch via BackgroundTasks              |
+                |  - get_job / list_jobs / get_events_after    |
+                +---------+----------------------+-------------+
+                          |                      |
+                          v                      v
+        +--------------------------+   +--------------------------+
+        | PaperProcessWorkflow     |   | AnalysisWorkflow         |
+        |                          |   |                          |
+        | Step 1: parse            |   | Step 1: prepare          |
+        | Step 2: index            |   | Step 2: retrieve         |
+        | Step 3: build_graph      |   | Step 3: run_analysis     |
+        | Step 4: finalize         |   | Step 4: finalize         |
+        |                          |   |                          |
+        | Graph failure is         |   | Dispatch by type:        |
+        | non-fatal.               |   |   qa / summarize /       |
+        |                          |   |   summarize-section /    |
+        |                          |   |   explain-persian /      |
+        |                          |   |   generate-code          |
+        +----+----------+----------+   +-------------+------------+
+             |          |                            |
+             v          v                            v
+   +-----------------+ +-----------------+  +------------------------+
+   | ParsingService  | | IndexingService |  | AnalysisService        |
+   +-----------------+ +-----------------+  |  QA / summarize /      |
+                                            |  persian / codegen     |
+   +-----------------+                      +----------+-------------+
+   | GraphService    |                                 |
+   +-----------------+                                 v
+                                          +------------------------+
+                                          | RetrievalService       |
+                                          | DENSE / HYBRID /       |
+                                          | GRAPH / HYBRID_GRAPH   |
+                                          +------------------------+
+
+                                       |
+                                       v
+                +----------------------------------------------+
+                |             WorkflowStorage                  |
+                |  scholarmind.orchestration.storage           |
+                |                                              |
+                |  SQLite via SQLAlchemy (shared Base)         |
+                |  Tables:                                     |
+                |    workflow_jobs                             |
+                |    workflow_job_events                       |
+                +---------+----------------------+-------------+
+                          |                      |
+                          v                      v
+                 +-----------------+     +-------------------+
+                 | Polling API     |     | SSE Stream        |
+                 | GET /jobs/{id}  |     | GET /jobs/{id}/   |
+                 |                 |     |     events        |
+                 +--------+--------+     +---------+---------+
+                          |                        |
+                          +-----------+------------+
+                                      |
+                                      v
+                     +--------------------------------+
+                     |    UI Workflow Detail Page     |
+                     |                                |
+                     | - status badge                 |
+                     | - progress bar                 |
+                     | - current step                 |
+                     | - live step log (SSE + fallback|
+                     |   polling)                     |
+                     | - final result payload         |
+                     | - error message on failure     |
+                     +--------------------------------+
+
+
+Design decisions frozen in Phase 7
+----------------------------------
+
+- Orchestration storage    : SQLite tables (shared Base)
+- Progress transport       : polling + SSE (JS falls back to polling)
+- UI style                 : Jinja2 templates + minimal static JS/CSS
+- Workflows in v1          : paper_process, analysis
+- Background execution     : FastAPI BackgroundTasks
+- Cancellation             : not supported in v1
+- UI scope v1              : dashboard, workflow launch, workflow detail
+                             + placeholder tabs for the 7-tab shell
+- Result payloads          : structured PaperProcessResult / AnalysisResult
+                             with artifact refs and step-level events
+
+
+Anti-drift rules preserved
+--------------------------
+
+- Additive only (parsing / indexing / graph / retrieval / analysis untouched)
+- No heavy infra (no Redis / Celery / RabbitMQ)
+- No heavy frontend stack (no React / Next.js / Node build)
+- Local-first, zero-cost by default
+- PowerShell-only developer workflow

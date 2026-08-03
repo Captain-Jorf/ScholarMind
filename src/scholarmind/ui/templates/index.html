@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">Dashboard</h1>
+  <p class="sm-subtitle">Overview of your workspace and workflow activity.</p>
+
+  <div class="sm-kpi-grid">
+    <div class="sm-card sm-kpi">
+      <div class="sm-kpi-label">Papers</div>
+      <div class="sm-kpi-value">{{ vm.paper_count }}</div>
+    </div>
+    <div class="sm-card sm-kpi">
+      <div class="sm-kpi-label">Running jobs</div>
+      <div class="sm-kpi-value">{{ vm.running_count }}</div>
+    </div>
+    <div class="sm-card sm-kpi">
+      <div class="sm-kpi-label">Completed</div>
+      <div class="sm-kpi-value">{{ vm.completed_count }}</div>
+    </div>
+    <div class="sm-card sm-kpi">
+      <div class="sm-kpi-label">Failed</div>
+      <div class="sm-kpi-value">{{ vm.failed_count }}</div>
+    </div>
+  </div>
+</section>
+
+<section class="sm-section">
+  <div class="sm-section-head">
+    <h2 class="sm-h2">Recent papers</h2>
+  </div>
+
+  {% if papers %}
+    <table class="sm-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in papers %}
+        <tr>
+          <td>{{ p.title }}</td>
+          <td><span class="sm-badge sm-badge-{{ p.status.value }}">{{ p.status.value }}</span></td>
+          <td>
+            <button
+              class="sm-btn sm-btn-primary"
+              data-launch-process
+              data-paper-id="{{ p.id }}"
+            >Run paper-process</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="sm-muted">No papers in the library yet.</p>
+  {% endif %}
+</section>
+
+<section class="sm-section">
+  <div class="sm-section-head">
+    <h2 class="sm-h2">Recent workflow jobs</h2>
+  </div>
+
+  {% if vm.recent_jobs %}
+    <table class="sm-table">
+      <thead>
+        <tr>
+          <th>Job ID</th>
+          <th>Type</th>
+          <th>Paper</th>
+          <th>Status</th>
+          <th>Progress</th>
+          <th>Detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in vm.recent_jobs %}
+        <tr>
+          <td><code>{{ job.job_id }}</code></td>
+          <td>{{ job.workflow_type.value }}</td>
+          <td>{{ job.paper_id }}</td>
+          <td><span class="sm-badge sm-badge-{{ job.status.value }}">{{ job.status.value }}</span></td>
+          <td>
+            <div class="sm-progress">
+              <div class="sm-progress-bar" style="width: {{ job.progress_percent }}%"></div>
+            </div>
+            <span class="sm-progress-label">{{ job.progress_percent }}%</span>
+          </td>
+          <td>
+            <a class="sm-btn sm-btn-secondary" href="/ui/workflows/{{ job.job_id }}">Open</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="sm-muted">No workflow jobs yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
