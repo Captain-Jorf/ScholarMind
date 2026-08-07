@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from scholarmind.retrieval.schemas import Citation
+from scholarmind.retrieval.schemas import Citation, RetrievalMode
 
 DEFAULT_COMPARE_ASPECTS = ["method", "results", "contribution"]
 
@@ -15,6 +15,7 @@ class QARequest(BaseModel):
     question: str = Field(..., min_length=1)
     paper_ids: list[str] | None = None
     top_k: int = Field(default=5, ge=1, le=20)
+    retrieval_mode: RetrievalMode = RetrievalMode.DENSE
 
 
 class GroundedAnswer(BaseModel):
@@ -39,6 +40,7 @@ class SummaryRequest(BaseModel):
 
     paper_ids: list[str] | None = None
     top_k: int = Field(default=10, ge=1, le=20)
+    retrieval_mode: RetrievalMode = RetrievalMode.DENSE
 
 
 class SectionSummaryRequest(BaseModel):
@@ -47,6 +49,7 @@ class SectionSummaryRequest(BaseModel):
     paper_id: str = Field(..., min_length=1)
     section_name: str = Field(..., min_length=1)
     top_k: int = Field(default=5, ge=1, le=20)
+    retrieval_mode: RetrievalMode = RetrievalMode.DENSE
 
 
 class SummaryResponse(BaseModel):

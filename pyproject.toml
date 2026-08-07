@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scholarmind"
-version = "0.7.0"
+version = "0.8.0"
 description = "On-demand multi-source research assistant for citation-grounded scientific paper analysis."
 readme = "README.md"
 requires-python = ">=3.10,<3.11"
@@ -31,7 +31,6 @@ branch = true
 source = ["src/scholarmind"]
 
 [tool.coverage.report]
-show_missing = true
 skip_empty = true
 
 [tool.ruff]

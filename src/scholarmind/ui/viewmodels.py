@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from scholarmind.discovery.schemas import Paper
 from scholarmind.orchestration.schemas import JobResponse
 
 
@@ -48,12 +49,90 @@ class WorkflowDetailVM:
     active_tab: str
     job: JobResponse
     tabs: list[TabDefinition]
-    result_kind: str | None  # "paper_process" | "analysis" | None
+    result_kind: str | None
 
 
 @dataclass
 class SimplePageVM:
-    """Data for placeholder tab pages (search/upload/library/etc.)."""
+    """Data for placeholder tab pages."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+
+
+@dataclass
+class SearchPageVM:
+    """Data for the Search tab."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+
+
+@dataclass
+class UploadPageVM:
+    """Data for the Upload tab."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+
+
+@dataclass
+class LibraryPageVM:
+    """Data for the Library tab."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+    papers: list[Paper]
+
+
+@dataclass
+class AnalyzePageVM:
+    """Data for the Analyze tab."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+    papers: list[Paper] = field(default_factory=list)
+    preselected_paper_id: str | None = None
+
+
+@dataclass
+class ComparePageVM:
+    """Data for the Compare tab."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+    papers: list[Paper] = field(default_factory=list)
+
+
+@dataclass
+class GraphPageVM:
+    """Data for the Graph tab."""
+
+    active_tab: str
+    title: str
+    subtitle: str
+    tabs: list[TabDefinition]
+    papers: list[Paper] = field(default_factory=list)
+    preselected_paper_id: str | None = None
+    node_types: list[str] = field(default_factory=list)
+    relation_types: list[str] = field(default_factory=list)
+
+
+@dataclass
+class SettingsPageVM:
+    """Data for the Settings tab."""
 
     active_tab: str
     title: str

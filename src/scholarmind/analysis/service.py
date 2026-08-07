@@ -60,6 +60,7 @@ class AnalysisService:
             query=request.question,
             top_k=request.top_k,
             paper_ids=request.paper_ids,
+            mode=request.retrieval_mode,
         )
 
         grounded: GroundedAnswer = answer_question(
@@ -92,6 +93,7 @@ class AnalysisService:
             query=broad_query,
             top_k=request.top_k,
             paper_ids=request.paper_ids,
+            mode=request.retrieval_mode,
         )
 
         return summarize_paper(chunks=chunks, llm=self._llm)
@@ -112,6 +114,7 @@ class AnalysisService:
             query=request.section_name,
             top_k=request.top_k,
             paper_ids=[request.paper_id],
+            mode=request.retrieval_mode,
         )
 
         return summarize_section(
@@ -142,6 +145,7 @@ class AnalysisService:
             query=request.question,
             top_k=request.top_k,
             paper_ids=request.paper_ids,
+            mode=request.retrieval_mode,
         )
 
         return self._persian.explain(
@@ -209,6 +213,7 @@ class AnalysisService:
             query=method_query,
             top_k=request.top_k,
             paper_ids=[request.paper_id],
+            mode=request.retrieval_mode,
         )
 
         return self._codegen.generate(

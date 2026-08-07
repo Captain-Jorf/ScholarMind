@@ -26,6 +26,9 @@ from scholarmind.api.routers import (
     retrieval,
     workflows,
 )
+from scholarmind.api.routers import (
+    settings as settings_router,
+)
 from scholarmind.ui import routes as ui_routes
 
 
@@ -33,11 +36,10 @@ def create_app() -> FastAPI:
     """Application factory used by tests and uvicorn."""
     application = FastAPI(
         title="ScholarMind",
-        version="0.7.0",
+        version="0.8.0",
         description="On-Demand Multi-Source Research Assistant",
     )
 
-    # Wire dependency overrides for routers with local placeholders
     application.dependency_overrides[retrieval._get_retrieval_service] = (
         get_retrieval_service
     )
@@ -60,7 +62,6 @@ def create_app() -> FastAPI:
         get_paper_repository
     )
 
-    # Static assets for UI
     static_dir = Path(__file__).resolve().parent.parent / "ui" / "static"
     application.mount(
         "/ui-static",
@@ -68,7 +69,6 @@ def create_app() -> FastAPI:
         name="ui-static",
     )
 
-    # Include routers
     application.include_router(health.router)
     application.include_router(discovery.router)
     application.include_router(library.router)
@@ -78,6 +78,7 @@ def create_app() -> FastAPI:
     application.include_router(analysis.router)
     application.include_router(graph.router)
     application.include_router(workflows.router)
+    application.include_router(settings_router.router)
     application.include_router(ui_routes.router)
 
     return application

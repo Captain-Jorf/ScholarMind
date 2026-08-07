@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from scholarmind.retrieval.schemas import Citation
+from scholarmind.retrieval.schemas import Citation, RetrievalMode
 
 CodeGenStyle = Literal["skeleton", "runnable", "pseudocode"]
 CodeGenLanguage = Literal["python"]
@@ -20,6 +20,7 @@ class CodeGenRequest(BaseModel):
     top_k: int = Field(default=5, ge=1, le=20)
     style: CodeGenStyle = "skeleton"
     language: CodeGenLanguage = "python"
+    retrieval_mode: RetrievalMode = RetrievalMode.DENSE
 
 
 class CodeGenResponse(BaseModel):
