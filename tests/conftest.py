@@ -17,6 +17,8 @@ from scholarmind.parsing.schemas import ParsedPaper, ParsedSection
 def _isolated_data_dir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     """Redirect DATA_DIR to a fresh tmp directory for every test."""
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    # Lower weak threshold for fake-embedder tests to avoid random low cosine triggering weak response
+    monkeypatch.setenv("WEAK_CONTEXT_THRESHOLD", "0.0")
 
     get_app_settings.cache_clear()
     reset_dependencies_for_tests()

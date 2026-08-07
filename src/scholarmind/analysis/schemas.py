@@ -71,6 +71,7 @@ class CompareRequest(BaseModel):
         max_length=10,
     )
     top_k: int = Field(default=3, ge=1, le=10)
+    retrieval_mode: RetrievalMode = RetrievalMode.HYBRID
 
 
 class ComparedAspect(BaseModel):

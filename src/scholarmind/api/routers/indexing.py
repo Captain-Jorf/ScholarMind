@@ -6,9 +6,13 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from scholarmind.api.dependencies import get_indexing_service
+from scholarmind.api.dependencies import (
+    get_indexing_service,
+    get_paper_repository,
+)
 from scholarmind.indexing.schemas import IndexStats
 from scholarmind.indexing.service import IndexingService
+from scholarmind.ingestion.storage.repository import PaperRepository
 from scholarmind.parsing.storage import load_parsed
 
 router = APIRouter(prefix="/indexing", tags=["indexing"])
@@ -18,6 +22,7 @@ router = APIRouter(prefix="/indexing", tags=["indexing"])
 def index_paper(
     paper_id: str,
     service: IndexingService = Depends(get_indexing_service),
+    repo: PaperRepository = Depends(get_paper_repository),
 ) -> dict:
     """Index a previously parsed paper into the vector and sparse stores."""
     parsed = load_parsed(paper_id)
@@ -26,7 +31,15 @@ def index_paper(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No parsed data for paper {paper_id}. Parse it first.",
         )
-    chunks = service.index_paper(parsed)
+    # Try to fetch paper title for citation grounding
+    paper_title = None
+    try:
+        paper = repo.get(paper_id)
+        if paper:
+            paper_title = paper.title
+    except Exception:
+        paper_title = None
+    chunks = service.index_paper(parsed, paper_title=paper_title)
     return {
         "paper_id": paper_id,
         "num_chunks": len(chunks),

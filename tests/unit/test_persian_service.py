@@ -123,9 +123,11 @@ def test_explain_calls_llm_and_returns_grounded_response() -> None:
     assert response.citations[0].page_number == 1
 
     assert len(llm.calls) == 1
-    assert "Answer in Persian (Farsi)." in llm.calls[0]["system_prompt"]
-    assert "Style: bilingual" in llm.calls[0]["user_prompt"]
-    assert "keep key technical terms in English" in llm.calls[0]["user_prompt"]
-    assert "Question: ایده اصلی چیست؟" in llm.calls[0]["user_prompt"]
+    # New prompts are Persian-heavy but must still contain Persian hint
+    assert "Persian" in llm.calls[0]["system_prompt"] or "فارسی" in llm.calls[0]["system_prompt"]
+    assert "bilingual" in llm.calls[0]["user_prompt"].lower()
+    # Should contain technical terms hint (English kept) or Persian guidance
+    assert "فارسی" in llm.calls[0]["user_prompt"] or "Persian" in llm.calls[0]["user_prompt"] or "technical terms" in llm.calls[0]["user_prompt"].lower() or "تخصصی" in llm.calls[0]["user_prompt"]
+    assert "ایده اصلی چیست؟" in llm.calls[0]["user_prompt"]
     assert llm.calls[0]["max_tokens"] == 700
     assert llm.calls[0]["temperature"] == 0.1

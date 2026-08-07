@@ -176,12 +176,14 @@ class AnalysisService:
             query=aspect_query,
             top_k=request.top_k,
             paper_ids=[request.paper_id_a],
+            mode=request.retrieval_mode,
         )
 
         chunks_b = self._retrieval.search_chunks(
             query=aspect_query,
             top_k=request.top_k,
             paper_ids=[request.paper_id_b],
+            mode=request.retrieval_mode,
         )
 
         return self._compare.compare(

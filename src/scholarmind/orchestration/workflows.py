@@ -61,6 +61,7 @@ class PaperProcessWorkflow:
         self._storage.mark_running(job_id, WorkflowStep.PARSE)
 
         # ── Step 1: parse ──
+        paper_title_for_index = None
         try:
             self._storage.append_event(
                 job_id,
@@ -75,6 +76,8 @@ class PaperProcessWorkflow:
                 raise ValueError(f"paper not found: {paper_id}")
             if not paper.pdf_local_path:
                 raise ValueError(f"paper has no local PDF path: {paper_id}")
+
+            paper_title_for_index = paper.title
 
             from pathlib import Path
 
@@ -104,7 +107,7 @@ class PaperProcessWorkflow:
                 "chunking and embedding",
             )
 
-            chunks = self._indexing.index_paper(parsed)
+            chunks = self._indexing.index_paper(parsed, paper_title=paper_title_for_index)
             result.index_status = StepStatus.COMPLETED
             artifacts.index_stats = {"chunk_count": len(chunks)}
 
@@ -336,6 +339,28 @@ class AnalysisWorkflow:
         self._storage.mark_completed(job_id, result.model_dump(mode="json"))
         logger.info("analysis completed job_id={}", job_id)
 
+    @staticmethod
+    def _parse_retrieval_mode(mode_str: str):
+        """Parse retrieval_mode string (HYBRID/DENSE/etc) to RetrievalMode enum."""
+        from scholarmind.retrieval.schemas import RetrievalMode
+
+        if not mode_str:
+            return RetrievalMode.DENSE
+        normalized = mode_str.strip().lower()
+        # Accept both upper and lower forms, including hybrid_graph
+        try:
+            return RetrievalMode(normalized)
+        except ValueError:
+            # Fallback: try uppercase mapping to lowercase
+            mapping = {
+                "dense": RetrievalMode.DENSE,
+                "hybrid": RetrievalMode.HYBRID,
+                "graph": RetrievalMode.GRAPH,
+                "hybrid_graph": RetrievalMode.HYBRID_GRAPH,
+                "hybrid-graph": RetrievalMode.HYBRID_GRAPH,
+            }
+            return mapping.get(normalized, RetrievalMode.DENSE)
+
     def _dispatch_analysis(
         self,
         request: AnalysisWorkflowRequest,
@@ -345,13 +370,17 @@ class AnalysisWorkflow:
         Returns (result_preview, citation_count, source_chunk_ids).
         """
         atype = request.analysis_type.lower()
+        retrieval_mode = self._parse_retrieval_mode(request.retrieval_mode)
 
         if atype == "qa":
+            if not request.query:
+                raise ValueError("query is required for qa")
             resp = self._analysis.qa(
                 QARequest(
-                    question=request.query or "",
+                    question=request.query,
                     paper_ids=[request.paper_id],
                     top_k=request.top_k,
+                    retrieval_mode=retrieval_mode,
                 )
             )
             return (
@@ -365,6 +394,7 @@ class AnalysisWorkflow:
                 SummaryRequest(
                     paper_ids=[request.paper_id],
                     top_k=request.top_k,
+                    retrieval_mode=retrieval_mode,
                 )
             )
             return (
@@ -381,6 +411,7 @@ class AnalysisWorkflow:
                     paper_id=request.paper_id,
                     section_name=request.section_title,
                     top_k=request.top_k,
+                    retrieval_mode=retrieval_mode,
                 )
             )
             return (
@@ -390,12 +421,16 @@ class AnalysisWorkflow:
             )
 
         if atype == "explain-persian":
+            if not request.query:
+                raise ValueError("query is required for explain-persian")
             style = request.style or "summary"
             resp = self._analysis.explain_persian(
                 PersianExplanationRequest(
-                    question=request.query or "",
+                    question=request.query,
+                    paper_ids=[request.paper_id],
                     top_k=request.top_k,
                     style=style,  # type: ignore[arg-type]
+                    retrieval_mode=retrieval_mode,
                 )
             )
             return (
@@ -412,6 +447,7 @@ class AnalysisWorkflow:
                     instruction=request.query or None,
                     top_k=request.top_k,
                     style=style,  # type: ignore[arg-type]
+                    retrieval_mode=retrieval_mode,
                 )
             )
             return (

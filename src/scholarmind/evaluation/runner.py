@@ -116,16 +116,18 @@ class EvaluationRunner:
         except Exception:
             return None, 0.0, False
 
-        citations = getattr(response, "answer", None)
-        citation_ids: list[str] = []
-        if citations is not None:
-            citation_ids = [c.chunk_id for c in citations.citations]
-
-        coverage = citation_coverage(citation_ids, retrieved_ids)
-        weak = bool(getattr(response, "weak_context", False))
-        answer_text = citations.answer if citations is not None else None
-
-        return answer_text, coverage, weak
+        # response is QAResponse with answer:str, citations:list[Citation], weak_context:bool
+        try:
+            citation_ids = [c.chunk_id for c in getattr(response, "citations", [])]
+            coverage = citation_coverage(citation_ids, retrieved_ids)
+            weak = bool(getattr(response, "weak_context", False))
+            answer_text = getattr(response, "answer", None)
+            return answer_text, coverage, weak
+        except Exception:
+            # Fallback if response shape unexpected
+            return getattr(response, "answer", None), 0.0, bool(
+                getattr(response, "weak_context", False)
+            )
 
     def _aggregate(
         self,

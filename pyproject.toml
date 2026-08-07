@@ -7,7 +7,7 @@ name = "scholarmind"
 version = "0.8.0"
 description = "On-demand multi-source research assistant for citation-grounded scientific paper analysis."
 readme = "README.md"
-requires-python = ">=3.10,<3.11"
+requires-python = ">=3.10,<3.12"
 license = { text = "MIT" }
 authors = [
     { name = "Captain-Jorf" }

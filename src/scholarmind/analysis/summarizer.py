@@ -122,10 +122,32 @@ def summarize_section(
         weak_threshold = float(os.getenv("WEAK_CONTEXT_THRESHOLD", "0.3"))
 
     section_lower = section_name.lower().strip()
-    filtered = [
-        c for c in chunks
-        if c.section_name.lower().strip() == section_lower
-    ]
+    # Alias map for common section variations
+    SECTION_ALIASES = {
+        "method": {"method", "methods", "methodology", "approach", "model", "architecture", "proposed method"},
+        "introduction": {"introduction", "intro"},
+        "related_work": {"related work", "related works", "prior work", "background"},
+        "experiments": {"experiments", "experimental setup", "evaluation", "setup"},
+        "results": {"results", "findings", "experimental results"},
+        "conclusion": {"conclusion", "conclusions", "concluding remarks"},
+        "abstract": {"abstract"},
+        "discussion": {"discussion"},
+    }
+    # Build allowed set for requested section
+    allowed_names = {section_lower}
+    for canonical, aliases in SECTION_ALIASES.items():
+        if section_lower == canonical or section_lower in aliases:
+            allowed_names = allowed_names.union(aliases)
+            allowed_names.add(canonical)
+        elif canonical in section_lower or section_lower in canonical:
+            allowed_names.add(canonical)
+
+    filtered = []
+    for c in chunks:
+        c_name = c.section_name.lower().strip()
+        # exact match, alias match, or substring match
+        if c_name == section_lower or c_name in allowed_names or section_lower in c_name or c_name in section_lower:
+            filtered.append(c)
 
     if not filtered:
         logger.info("No chunks found for section '{}'", section_name)

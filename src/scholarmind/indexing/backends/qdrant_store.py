@@ -48,7 +48,30 @@ class QdrantStore:
     def _ensure_collection(self) -> None:
         collections = {c.name for c in self._client.get_collections().collections}
         if self._collection in collections:
-            return
+            try:
+                info = self._client.get_collection(self._collection)
+                existing_size = None
+                try:
+                    cfg = info.config.params.vectors
+                    if hasattr(cfg, "size"):
+                        existing_size = cfg.size
+                    elif isinstance(cfg, dict):
+                        first = next(iter(cfg.values())) if cfg else None
+                        if first and hasattr(first, "size"):
+                            existing_size = first.size
+                except Exception:
+                    pass
+                if existing_size is not None and existing_size != self._vector_size:
+                    logger.warning(
+                        f"Qdrant collection {self._collection} size mismatch "
+                        f"{existing_size} != {self._vector_size}, recreating"
+                    )
+                    self._client.delete_collection(collection_name=self._collection)
+                else:
+                    return
+            except Exception as exc:
+                logger.debug(f"Could not verify existing collection size: {exc}")
+                return
         self._client.create_collection(
             collection_name=self._collection,
             vectors_config=self._rest.VectorParams(
@@ -56,7 +79,7 @@ class QdrantStore:
                 distance=self._rest.Distance.COSINE,
             ),
         )
-        logger.info(f"created Qdrant collection: {self._collection}")
+        logger.info(f"created Qdrant collection: {self._collection} size={self._vector_size}")
 
     def upsert(self, chunks: list[Chunk], vectors: list[list[float]]) -> None:
         if len(chunks) != len(vectors):

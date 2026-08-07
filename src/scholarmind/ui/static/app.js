@@ -1029,7 +1029,8 @@
 
     function loadFullGraph(paperId, allowedNodeTypes, allowedRelationTypes) {
       statusEl.textContent = "Loading graph...";
-      fetch("/graph/" + encodeURIComponent(paperId))
+      submitEl.disabled = true;
+      return fetch("/graph/" + encodeURIComponent(paperId))
         .then(function (r) {
           if (!r.ok) return r.json().then(function (j) {
             throw new Error(j.detail || ("HTTP " + r.status));
@@ -1047,11 +1048,16 @@
         })
         .catch(function (err) {
           statusEl.textContent = "Load failed: " + err.message;
+          throw err;
+        })
+        .finally(function () {
+          submitEl.disabled = false;
         });
     }
 
     function searchGraph(paperId, query, allowedNodeTypes, allowedRelationTypes) {
       statusEl.textContent = "Searching graph...";
+      submitEl.disabled = true;
       var payload = {
         query: query,
         paper_id: paperId,
@@ -1061,7 +1067,7 @@
         max_nodes: parseInt(maxNodesEl.value || "50", 10),
         include_evidence: false,
       };
-      fetch("/graph/search", {
+      return fetch("/graph/search", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -1084,6 +1090,10 @@
         })
         .catch(function (err) {
           statusEl.textContent = "Search failed: " + err.message;
+          throw err;
+        })
+        .finally(function () {
+          submitEl.disabled = false;
         });
     }
 
@@ -1098,22 +1108,11 @@
       var allowedRelationTypes = collectChecked("relation_types");
       var query = (queryEl.value || "").trim();
 
-      submitEl.disabled = true;
-      var done = function () { submitEl.disabled = false; };
-
-      var promise;
       if (query) {
-        promise = new Promise(function (resolve) {
-          searchGraph(pid, query, allowedNodeTypes, allowedRelationTypes);
-          resolve();
-        });
+        searchGraph(pid, query, allowedNodeTypes, allowedRelationTypes);
       } else {
-        promise = new Promise(function (resolve) {
-          loadFullGraph(pid, allowedNodeTypes, allowedRelationTypes);
-          resolve();
-        });
+        loadFullGraph(pid, allowedNodeTypes, allowedRelationTypes);
       }
-      promise.then(done).catch(done);
     });
 
     buildEl.addEventListener("click", function () {

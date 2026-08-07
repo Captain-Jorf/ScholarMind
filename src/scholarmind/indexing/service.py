@@ -27,12 +27,15 @@ class IndexingService:
         self._vector_store = vector_store or QdrantStore(vector_size=self._embedder.dim)
         self._sparse_store = sparse_store or BM25Store()
 
-    def index_paper(self, paper: ParsedPaper) -> list[Chunk]:
+    def index_paper(self, paper: ParsedPaper, paper_title: str | None = None) -> list[Chunk]:
         """Chunk, embed, and store an already-parsed paper."""
         chunks = self._chunker.chunk(paper)
         if not chunks:
             logger.warning(f"no chunks produced for paper {paper.paper_id}")
             return []
+        if paper_title:
+            for ch in chunks:
+                ch.metadata["paper_title"] = paper_title
         vectors = self._embedder.encode([c.text for c in chunks])
         self._vector_store.upsert(chunks, vectors)
         self._sparse_store.upsert(chunks)

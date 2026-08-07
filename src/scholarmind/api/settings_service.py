@@ -48,8 +48,60 @@ def _project_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
+def _data_dir_env_path() -> Path | None:
+    """Return data dir .env if DATA_DIR env is set and .env exists there."""
+    import os
+
+    data_dir = os.getenv("DATA_DIR", "")
+    if data_dir:
+        p = Path(data_dir) / ".env"
+        if p.exists():
+            return p
+        # Also check if DATA_DIR itself is a file path (unlikely)
+        # Return the path even if not exists, so we can create it there
+        return p
+    return None
+
+
 def env_file_path() -> Path:
-    """Path to the .env file used by pydantic-settings."""
+    """Path to the .env file used by pydantic-settings.
+
+    Priority:
+    1. DATA_DIR/.env if DATA_DIR env set (launcher mode)
+    2. ./data/.env relative to project root if exists
+    3. project_root/.env
+    """
+    import os
+
+    # 1. DATA_DIR env (launcher)
+    data_env = _data_dir_env_path()
+    if data_env is not None:
+        # If file exists in DATA_DIR, use it; otherwise if DATA_DIR is set,
+        # we prefer to create .env there rather than project root
+        if data_env.exists():
+            return data_env
+        # If DATA_DIR is set but file doesn't exist yet, still use DATA_DIR path
+        # if it looks like a per-user data dir (contains raw, parsed etc or is absolute)
+        # To avoid breaking tests, only use it if DATA_DIR is absolute and exists
+        try:
+            if data_env.parent.exists() and data_env.parent.is_absolute():
+                return data_env
+        except Exception:
+            pass
+
+    # 2. data/.env relative to project root (legacy local dev)
+    legacy_data_env = _project_root() / "data" / ".env"
+    if legacy_data_env.exists():
+        return legacy_data_env
+
+    # 3. Check current working directory .env (useful for launcher chdir)
+    cwd_env = Path.cwd() / ".env"
+    if cwd_env.exists() and cwd_env != _project_root() / ".env":
+        # If cwd has .env and it's not the same as project root, prefer cwd
+        # This matches launcher behavior which chdirs to data_dir
+        return cwd_env
+
+    # 4. Default project root
     return _project_root() / ".env"
 
 
