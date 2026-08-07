@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Compare — ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">Compare</h1>
+  <p class="sm-subtitle">Structured comparison between two papers.</p>
+
+  <div class="sm-card">
+    <form id="sm-compare-form" class="sm-form">
+      <div class="sm-form-row sm-form-row-inline">
+        <div>
+          <label class="sm-form-label" for="sm-compare-paper-a">Paper A</label>
+          <select id="sm-compare-paper-a" name="paper_id_a" class="sm-select" required>
+            <option value="">(choose a paper)</option>
+            {% for paper in vm.papers %}
+              <option value="{{ paper.id }}">{{ paper.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="sm-form-label" for="sm-compare-paper-b">Paper B</label>
+          <select id="sm-compare-paper-b" name="paper_id_b" class="sm-select" required>
+            <option value="">(choose a paper)</option>
+            {% for paper in vm.papers %}
+              <option value="{{ paper.id }}">{{ paper.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="sm-form-label" for="sm-compare-top-k">Top-K</label>
+          <input
+            id="sm-compare-top-k"
+            name="top_k"
+            type="number"
+            class="sm-input sm-input-small"
+            value="3"
+            min="1"
+            max="10"
+          >
+        </div>
+      </div>
+
+      <div class="sm-form-row">
+        <label class="sm-form-label" for="sm-compare-aspects">Aspects (comma-separated)</label>
+        <input
+          id="sm-compare-aspects"
+          name="aspects"
+          type="text"
+          class="sm-input"
+          value="method, results, contribution"
+        >
+      </div>
+
+      <div class="sm-form-actions">
+        <button
+          type="submit"
+          class="sm-btn sm-btn-primary"
+          id="sm-compare-submit"
+        >Run comparison</button>
+        <span id="sm-compare-status" class="sm-muted"></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="sm-section" id="sm-compare-result-section" hidden>
+  <h2 class="sm-h2">Comparison</h2>
+  <div class="sm-muted" id="sm-compare-header"></div>
+  <div id="sm-compare-aspects-list" class="sm-compare-aspects-list"></div>
+</section>
+{% endblock %}

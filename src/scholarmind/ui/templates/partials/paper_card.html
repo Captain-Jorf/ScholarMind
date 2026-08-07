@@ -1,0 +1,14 @@
+{# Reusable paper card. Expects: paper (dict-like) #}
+<article class="sm-paper-card">
+  <header class="sm-paper-head">
+    <h3 class="sm-paper-title">{{ paper.title }}</h3>
+    {% if paper.year %}<span class="sm-badge">{{ paper.year }}</span>{% endif %}
+    {% if paper.source %}<span class="sm-badge sm-badge-source">{{ paper.source }}</span>{% endif %}
+  </header>
+  {% if paper.authors %}
+    <p class="sm-paper-authors">{{ paper.authors | join(", ") }}</p>
+  {% endif %}
+  {% if paper.abstract %}
+    <p class="sm-paper-abstract">{{ paper.abstract }}</p>
+  {% endif %}
+</article>

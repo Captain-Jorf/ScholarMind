@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Graph — ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">Graph</h1>
+  <p class="sm-subtitle">
+    Knowledge graph view of extracted entities and relations.
+  </p>
+
+  <div class="sm-card">
+    <form id="sm-graph-form" class="sm-form">
+      <div class="sm-form-row sm-form-row-inline">
+        <div>
+          <label class="sm-form-label" for="sm-graph-paper">Paper</label>
+          <select id="sm-graph-paper" name="paper_id" class="sm-select" required>
+            <option value="">(choose a paper)</option>
+            {% for paper in vm.papers %}
+              <option value="{{ paper.id }}"
+                {% if vm.preselected_paper_id == paper.id %}selected{% endif %}
+              >{{ paper.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div>
+          <label class="sm-form-label" for="sm-graph-max-hops">Max hops</label>
+          <input
+            id="sm-graph-max-hops"
+            name="max_hops"
+            type="number"
+            class="sm-input sm-input-small"
+            value="2"
+            min="0"
+            max="3"
+          >
+        </div>
+
+        <div>
+          <label class="sm-form-label" for="sm-graph-max-nodes">Max nodes</label>
+          <input
+            id="sm-graph-max-nodes"
+            name="max_nodes"
+            type="number"
+            class="sm-input sm-input-small"
+            value="50"
+            min="1"
+            max="200"
+          >
+        </div>
+      </div>
+
+      <div class="sm-form-row">
+        <label class="sm-form-label" for="sm-graph-query">Search query (optional)</label>
+        <input
+          id="sm-graph-query"
+          name="query"
+          type="text"
+          class="sm-input"
+          placeholder="Leave blank to load the full graph, or type an entity to search"
+        >
+      </div>
+
+      <div class="sm-form-row">
+        <fieldset class="sm-source-fieldset sm-graph-filter-set">
+          <legend class="sm-form-label">Node types</legend>
+          {% for nt in vm.node_types %}
+            <label class="sm-check">
+              <input type="checkbox" name="node_types" value="{{ nt }}" checked>
+              <span>{{ nt }}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+      </div>
+
+      <div class="sm-form-row">
+        <fieldset class="sm-source-fieldset sm-graph-filter-set">
+          <legend class="sm-form-label">Relation types</legend>
+          {% for rt in vm.relation_types %}
+            <label class="sm-check">
+              <input type="checkbox" name="relation_types" value="{{ rt }}" checked>
+              <span>{{ rt }}</span>
+            </label>
+          {% endfor %}
+        </fieldset>
+      </div>
+
+      <div class="sm-form-actions">
+        <button
+          type="submit"
+          class="sm-btn sm-btn-primary"
+          id="sm-graph-submit"
+        >Load / Search graph</button>
+        <button
+          type="button"
+          class="sm-btn sm-btn-secondary"
+          id="sm-graph-build"
+        >Build graph</button>
+        <span id="sm-graph-status" class="sm-muted"></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="sm-section" id="sm-graph-result-section" hidden>
+  <div class="sm-section-head">
+    <h2 class="sm-h2">Visualization</h2>
+    <span id="sm-graph-stats" class="sm-muted"></span>
+  </div>
+  <div class="sm-card sm-card-flush">
+    <div id="sm-graph-canvas" class="sm-graph-canvas"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="/ui-static/vendor/vis-network.min.js" defer></script>
+{% endblock %}

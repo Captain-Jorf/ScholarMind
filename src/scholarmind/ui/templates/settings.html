@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Settings — ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">Settings</h1>
+  <p class="sm-subtitle">Provider and model configuration.</p>
+
+  <div class="sm-card">
+    <div class="sm-settings-info sm-muted">
+      Settings are stored in the project <code>.env</code> file:
+      <code id="sm-settings-env-path">...</code>
+      <br>
+      Changes take effect after restarting the server.
+    </div>
+  </div>
+</section>
+
+<section class="sm-section">
+  <h2 class="sm-h2">Editable</h2>
+  <div class="sm-card">
+    <form id="sm-settings-form" class="sm-form">
+      <div id="sm-settings-editable" class="sm-settings-grid">
+        <p class="sm-muted">Loading current settings...</p>
+      </div>
+
+      <div class="sm-form-actions">
+        <button
+          type="submit"
+          class="sm-btn sm-btn-primary"
+          id="sm-settings-save"
+        >Save changes</button>
+        <button
+          type="button"
+          class="sm-btn sm-btn-secondary"
+          id="sm-settings-reload"
+        >Reload from disk</button>
+        <span id="sm-settings-status" class="sm-muted"></span>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="sm-section">
+  <h2 class="sm-h2">Read-only</h2>
+  <div class="sm-card">
+    <div id="sm-settings-readonly" class="sm-settings-grid">
+      <p class="sm-muted">Loading...</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

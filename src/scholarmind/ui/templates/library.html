@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Library — ScholarMind{% endblock %}
+
+{% block content %}
+<section class="sm-section">
+  <h1 class="sm-h1">Library</h1>
+  <p class="sm-subtitle">Papers stored locally in your workspace.</p>
+
+  <div class="sm-section-head">
+    <span class="sm-muted">
+      {{ vm.papers | length }} paper{% if vm.papers | length != 1 %}s{% endif %}
+    </span>
+    <div class="sm-form-actions">
+      <button
+        type="button"
+        class="sm-btn sm-btn-secondary"
+        id="sm-library-refresh-status"
+      >
+        Refresh status
+      </button>
+      <a class="sm-btn sm-btn-primary" href="/ui/upload">Upload PDF</a>
+    </div>
+  </div>
+
+  {% if not vm.papers %}
+    <div class="sm-card">
+      <p class="sm-muted">
+        No papers yet. Upload a PDF or use the
+        <a href="/ui/search">Search</a> tab to discover one.
+      </p>
+    </div>
+  {% else %}
+    <div class="sm-card sm-card-flush">
+      <table class="sm-table" id="sm-library-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Source</th>
+            <th>Year</th>
+            <th>Status</th>
+            <th>Parsed</th>
+            <th>Indexed</th>
+            <th>Graphed</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="sm-library-body">
+          {% for paper in vm.papers %}
+            <tr data-library-row data-paper-id="{{ paper.id }}">
+              <td>
+                <div class="sm-lib-title">{{ paper.title }}</div>
+                {% if paper.authors %}
+                  <div class="sm-lib-authors sm-muted">
+                    {{ paper.authors[:3] | join(", ") }}{% if paper.authors | length > 3 %} et al.{% endif %}
+                  </div>
+                {% endif %}
+              </td>
+              <td>
+                <span class="sm-badge sm-badge-source">{{ paper.source.value }}</span>
+              </td>
+              <td>{{ paper.year or "" }}</td>
+              <td>
+                <span class="sm-badge sm-badge-{{ paper.status.value }}">
+                  {{ paper.status.value }}
+                </span>
+              </td>
+              <td>
+                <span class="sm-badge" data-lib-flag="parsed">unknown</span>
+              </td>
+              <td>
+                <span class="sm-badge" data-lib-flag="indexed">unknown</span>
+              </td>
+              <td>
+                <span class="sm-badge" data-lib-flag="graphed">unknown</span>
+              </td>
+              <td>
+                <div class="sm-lib-actions">
+                  <button
+                    type="button"
+                    class="sm-btn sm-btn-secondary"
+                    data-lib-action="reparse"
+                  >Re-parse</button>
+                  <button
+                    type="button"
+                    class="sm-btn sm-btn-secondary"
+                    data-lib-action="reindex"
+                  >Re-index</button>
+                  <button
+                    type="button"
+                    class="sm-btn sm-btn-secondary"
+                    data-lib-action="build-graph"
+                  >Build graph</button>
+                  <button
+                    type="button"
+                    class="sm-btn sm-btn-primary"
+                    data-lib-action="process"
+                  >Run process</button>
+                  <a
+                    class="sm-btn sm-btn-secondary"
+                    href="/ui/analyze?paper_id={{ paper.id }}"
+                  >Analyze</a>
+                  <button
+                    type="button"
+                    class="sm-btn sm-btn-secondary sm-btn-danger"
+                    data-lib-action="delete"
+                  >Delete</button>
+                </div>
+                <div class="sm-lib-row-status sm-muted" data-lib-row-status></div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
