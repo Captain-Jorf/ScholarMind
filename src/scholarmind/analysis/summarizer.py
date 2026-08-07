@@ -150,12 +150,23 @@ def summarize_section(
             filtered.append(c)
 
     if not filtered:
-        logger.info("No chunks found for section '{}'", section_name)
-        return SummaryResponse(
-            summary=f"No content found for section '{section_name}'.",
-            citations=[],
-            weak_context=True,
-        )
+        # Fallback: if paper has no detected sections (e.g., all chunks are "unknown"),
+        # use all chunks rather than returning empty. This improves UX for short PDFs
+        # and papers where section detector failed.
+        has_only_unknown = all(c.section_name.lower().strip() == "unknown" for c in chunks)
+        if has_only_unknown and chunks:
+            logger.info(
+                "No matching section '{}' but all chunks are unknown, falling back to all chunks",
+                section_name,
+            )
+            filtered = list(chunks)
+        else:
+            logger.info("No chunks found for section '{}'", section_name)
+            return SummaryResponse(
+                summary=f"No content found for section '{section_name}'. Available sections: {', '.join(sorted(set(c.section_name for c in chunks)))}",
+                citations=[],
+                weak_context=True,
+            )
 
     top_score = filtered[0].score
     if top_score < weak_threshold:
