@@ -65,7 +65,7 @@ class AnalysisWorkflowRequest(BaseModel):
     paper_id: str
     analysis_type: str = Field(
         ...,
-        description="One of: qa, summarize, summarize-section, explain-persian, generate-code",
+        description="One of: qa, summarize, summarize-section, explain-persian, summarize-persian, generate-code",
     )
     query: str = ""
     retrieval_mode: str = Field(
@@ -96,6 +96,7 @@ class AnalysisWorkflowRequest(BaseModel):
             "summarize",
             "summarize-section",
             "explain-persian",
+            "summarize-persian",
             "generate-code",
         }
         if normalized not in allowed:

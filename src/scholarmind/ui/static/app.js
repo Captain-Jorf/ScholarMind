@@ -533,7 +533,7 @@
       var t = typeEl.value;
       showField("query", t === "qa" || t === "explain-persian");
       showField("section-name", t === "summarize-section");
-      showField("persian-style", t === "explain-persian");
+      showField("persian-style", t === "explain-persian" || t === "summarize-persian");
       showField("instruction", t === "generate-code");
     }
 
@@ -615,6 +615,7 @@
       if (t === "summarize") return "/analysis/summarize";
       if (t === "summarize-section") return "/analysis/summarize-section";
       if (t === "explain-persian") return "/analysis/explain-persian";
+      if (t === "summarize-persian") return "/analysis/summarize-persian";
       if (t === "generate-code") return "/analysis/generate-code";
       return null;
     }
@@ -639,6 +640,14 @@
         return {
           paper_ids: pid ? [pid] : null,
           top_k: topK,
+          retrieval_mode: mode,
+        };
+      }
+      if (t === "summarize-persian") {
+        return {
+          paper_ids: pid ? [pid] : null,
+          top_k: topK,
+          style: styleEl.value || "summary",
           retrieval_mode: mode,
         };
       }
@@ -681,7 +690,7 @@
     function resultKindFor(t) {
       if (t === "qa") return "qa";
       if (t === "summarize" || t === "summarize-section") return "summary";
-      if (t === "explain-persian") return "persian";
+      if (t === "explain-persian" || t === "summarize-persian") return "persian";
       if (t === "generate-code") return "code";
       return "raw";
     }

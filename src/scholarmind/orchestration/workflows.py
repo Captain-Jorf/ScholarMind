@@ -24,7 +24,7 @@ from scholarmind.orchestration.schemas import (
 )
 from scholarmind.orchestration.storage import WorkflowStorage
 from scholarmind.parsing.service import ParsingService
-from scholarmind.persian.schemas import PersianExplanationRequest
+from scholarmind.persian.schemas import PersianExplanationRequest, PersianSummaryRequest
 
 # ── Paper-Process Workflow ──────────────────────────────────
 
@@ -443,6 +443,22 @@ class AnalysisWorkflow:
             )
             return (
                 self._trim(resp.explanation),
+                len(resp.citations),
+                [c.chunk_id for c in resp.citations],
+            )
+
+        if atype == "summarize-persian":
+            style = request.style or "summary"
+            resp = self._analysis.summarize_persian(
+                PersianSummaryRequest(
+                    paper_ids=[request.paper_id],
+                    top_k=request.top_k,
+                    style=style,  # type: ignore[arg-type]
+                    retrieval_mode=retrieval_mode,
+                )
+            )
+            return (
+                self._trim(resp.summary),
                 len(resp.citations),
                 [c.chunk_id for c in resp.citations],
             )

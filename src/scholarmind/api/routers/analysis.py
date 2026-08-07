@@ -19,6 +19,8 @@ from scholarmind.codegen.schemas import CodeGenRequest, CodeGenResponse
 from scholarmind.persian.schemas import (
     PersianExplanationRequest,
     PersianExplanationResponse,
+    PersianSummaryRequest,
+    PersianSummaryResponse,
 )
 
 router = APIRouter(prefix="/analysis", tags=["analysis"])
@@ -87,6 +89,22 @@ def explain_persian(
     """
     try:
         return service.explain_persian(body)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/summarize-persian", response_model=PersianSummaryResponse)
+def summarize_persian(
+    body: PersianSummaryRequest,
+    service=Depends(_get_analysis_service),
+) -> PersianSummaryResponse:
+    """Generate a grounded Persian summary without requiring a question.
+
+    Uses broad retrieval query and Persian prompts. This endpoint specifically
+    addresses 'فارسی خلاصه کن' use-case.
+    """
+    try:
+        return service.summarize_persian(body)
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 

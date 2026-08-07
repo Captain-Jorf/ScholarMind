@@ -27,6 +27,8 @@ from scholarmind.codegen.service import CodeGenerationService
 from scholarmind.persian.schemas import (
     PersianExplanationRequest,
     PersianExplanationResponse,
+    PersianSummaryRequest,
+    PersianSummaryResponse,
 )
 from scholarmind.persian.service import PersianExplanationService
 from scholarmind.retrieval.service import RetrievalService
@@ -97,6 +99,41 @@ class AnalysisService:
         )
 
         return summarize_paper(chunks=chunks, llm=self._llm)
+
+    def summarize_persian(self, request: PersianSummaryRequest) -> PersianSummaryResponse:
+        """Generate a Persian summary without requiring a question.
+
+        Uses broad query for retrieval, then Persian explanation.
+        """
+        broad_query = "main contributions methods results conclusions abstract"
+        persian_question = "لطفاً این مقاله را به فارسی به صورت خلاصه و دقیق خلاصه کن"
+        logger.info(
+            "Persian summarize request (style={}, top_k={}, papers={})",
+            request.style,
+            request.top_k,
+            request.paper_ids,
+        )
+
+        chunks = self._retrieval.search_chunks(
+            query=broad_query,
+            top_k=request.top_k,
+            paper_ids=request.paper_ids,
+            mode=request.retrieval_mode,
+        )
+
+        resp = self._persian.explain(
+            question=persian_question,
+            chunks=chunks,
+            style=request.style,
+        )
+
+        return PersianSummaryResponse(
+            summary=resp.explanation,
+            explanation=resp.explanation,
+            citations=resp.citations,
+            weak_context=resp.weak_context,
+            style=resp.style,
+        )
 
     def summarize_section(self, request: SectionSummaryRequest) -> SummaryResponse:
         """Generate a section-level summary.
