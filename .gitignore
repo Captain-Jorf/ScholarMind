@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 *.pyo
@@ -44,15 +44,29 @@ htmlcov/
 *.log
 logs/
 
-# Data and artifacts
+# Data and artifacts (user-generated, not source)
 data/raw/*
 data/parsed/*
 data/index/*
+data/graphs/*
+data/*.db
+data/*.sqlite
 !data/raw/.gitkeep
 !data/parsed/.gitkeep
 !data/index/.gitkeep
+!data/graphs/.gitkeep
 artifacts/*
 !artifacts/.gitkeep
 
+# Smoke test / dev artifacts
+tmp-smoke-data/
+tmp-*/
+requirements-before-*.txt
+smoke-run.log
+inspect_db*.py
+
 # Notebooks
 .ipynb_checkpoints/
+
+# PyInstaller build artifacts
+*.spec.bak
