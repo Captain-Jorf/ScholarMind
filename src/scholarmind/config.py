@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +37,18 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
     )
+
+    @field_validator("data_dir", "artifacts_dir", mode="after")
+    @classmethod
+    def _resolve_paths(cls, v: Path) -> Path:
+        # Make paths absolute to avoid cwd-dependent bugs
+        try:
+            # If already absolute, keep; otherwise resolve relative to cwd
+            if not v.is_absolute():
+                return (Path.cwd() / v).resolve()
+            return v.resolve()
+        except Exception:
+            return v
 
 
 @lru_cache(maxsize=1)

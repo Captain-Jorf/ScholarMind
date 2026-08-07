@@ -113,4 +113,6 @@ def _get_weak_threshold(weak_threshold: float | None) -> float:
     """Resolve weak-context threshold from arg or environment."""
     if weak_threshold is not None:
         return weak_threshold
-    return float(os.getenv("WEAK_CONTEXT_THRESHOLD", "0.3"))
+    # Persian queries against English chunks often have lower similarity
+    # with multilingual models; default slightly lower than English QA (0.3)
+    return float(os.getenv("WEAK_CONTEXT_THRESHOLD", "0.15"))

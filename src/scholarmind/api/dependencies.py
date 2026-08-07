@@ -53,10 +53,26 @@ def get_settings() -> Settings:
 
 @lru_cache
 def get_embedder() -> BaseEmbedder:
-    """Build the embedding model."""
-    if _USE_FAKE_EMBEDDER:
+    """Build the embedding model with offline fallback."""
+    import os
+
+    from loguru import logger
+
+    # Check explicit flag or env var
+    if _USE_FAKE_EMBEDDER or os.getenv("USE_FAKE_EMBEDDER", "").lower() in ("1", "true", "yes"):
+        logger.info("Using FakeEmbedder (forced by flag or env)")
         return FakeEmbedder()
-    return SentenceTransformerEmbedder()
+
+    # Try real embedder, fallback to fake on any failure (offline, no internet, etc)
+    try:
+        embedder = SentenceTransformerEmbedder()
+        # Trigger load to verify model available (dim property loads)
+        _dim = embedder.dim
+        logger.info(f"Using real embedder {embedder.name} dim={_dim}")
+        return embedder
+    except Exception as exc:
+        logger.warning(f"Failed to load real embedder, falling back to FakeEmbedder: {exc}")
+        return FakeEmbedder()
 
 
 @lru_cache

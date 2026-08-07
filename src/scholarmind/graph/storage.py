@@ -5,7 +5,16 @@ from pathlib import Path
 
 from scholarmind.graph.schemas import PaperGraph
 
-_DEFAULT_GRAPH_DIR = Path("data") / "graphs"
+def _default_graph_dir() -> Path:
+    try:
+        from scholarmind.config import get_settings
+
+        return get_settings().data_dir / "graphs"
+    except Exception:
+        return Path("data") / "graphs"
+
+
+_DEFAULT_GRAPH_DIR = _default_graph_dir()
 
 
 def _sanitize_filename(paper_id: str) -> str:

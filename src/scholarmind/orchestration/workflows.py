@@ -137,7 +137,15 @@ class PaperProcessWorkflow:
             result.graph_status = StepStatus.COMPLETED
             result.node_count = graph_resp.node_count
             result.edge_count = graph_resp.edge_count
-            artifacts.graph_path = f"data/graphs/{paper_id}.json"
+            try:
+                # Use storage dir if available, fallback to legacy path
+                storage_dir = getattr(self._graph, "_storage", None)
+                if storage_dir and hasattr(storage_dir, "storage_dir"):
+                    artifacts.graph_path = str(storage_dir.storage_dir / f"{paper_id}.json")
+                else:
+                    artifacts.graph_path = f"data/graphs/{paper_id}.json"
+            except Exception:
+                artifacts.graph_path = f"data/graphs/{paper_id}.json"
 
             self._storage.append_event(
                 job_id,

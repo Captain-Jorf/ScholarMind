@@ -390,7 +390,22 @@
         .then(function (r) { setFlag(row, "graphed", r.ok ? "yes" : "no"); })
         .catch(function () { setFlag(row, "graphed", "no"); });
 
-      setFlag(row, "indexed", "maybe");
+      // Check indexed status via retrieval search with paper filter
+      fetch("/retrieval/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: "test", top_k: 1, paper_ids: [paperId], mode: "dense" })
+      })
+        .then(function (r) {
+          if (!r.ok) { setFlag(row, "indexed", "no"); return null; }
+          return r.json();
+        })
+        .then(function (data) {
+          if (!data) return;
+          var hits = (data.chunks || []).length;
+          setFlag(row, "indexed", hits > 0 ? "yes" : "no");
+        })
+        .catch(function () { setFlag(row, "indexed", "no"); });
     }
 
     function refreshAll() {
@@ -854,11 +869,14 @@
         return;
       }
 
+            var modeEl = form.querySelector('input[name="retrieval_mode"]:checked');
+      var mode = modeEl ? modeEl.value : "hybrid";
       var payload = {
         paper_id_a: a,
         paper_id_b: b,
         aspects: aspects,
         top_k: parseInt(topKEl.value || "3", 10),
+        retrieval_mode: mode,
       };
 
       submitEl.disabled = true;
